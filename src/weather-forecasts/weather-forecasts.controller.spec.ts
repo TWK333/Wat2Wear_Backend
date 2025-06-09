@@ -11,7 +11,9 @@ describe('WeatherForecastsController', () => {
       providers: [WeatherForecastsService],
     }).compile();
 
-    controller = module.get<WeatherForecastsController>(WeatherForecastsController);
+    controller = module.get<WeatherForecastsController>(
+      WeatherForecastsController,
+    );
   });
 
   it('should be defined', () => {
