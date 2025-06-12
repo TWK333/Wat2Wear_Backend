@@ -1,26 +1,57 @@
 import { Injectable } from '@nestjs/common';
-import { CreateWeatherForecastDto } from './dto/create-weather-forecast.dto';
-import { UpdateWeatherForecastDto } from './dto/update-weather-forecast.dto';
+import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
+import { handleErrorResponse } from 'src/helper/errorResponse';
+import { mapWeatherCodeToCondition } from './helper/map-weather-code-to-condition';
+import { WeatherEnum } from './enums/weather.enum';
+import { convertDateToDayMonth } from 'src/helper/convertDateToDayMonth';
 
+interface WeatherData {
+  date: string;
+  condition: WeatherEnum;
+  minTemperature: number;
+  maxTemperature: number;
+}
 @Injectable()
 export class WeatherForecastsService {
-  create(createWeatherForecastDto: CreateWeatherForecastDto) {
-    return 'This action adds a new weatherForecast';
-  }
+  constructor(private readonly configService: ConfigService) {}
 
-  findAll() {
-    return `This action returns all weatherForecasts`;
-  }
+  async getDailyWeatherForecasts(query) {
+    const url = this.configService.get('OpenMeteo.apiUrl');
+    const params = {
+      latitude: query.latitude,
+      longitude: query.longitude,
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+      timezone: 'auto',
+    };
 
-  findOne(id: number) {
-    return `This action returns a #${id} weatherForecast`;
-  }
+    // Fetching weather data from Open-Meteo API
+    const response = await axios
+      .get(url, { params })
+      .then((res) => {
+        return res.data;
+      })
+      .catch((error) => {
+        console.error('Error fetching weather data:', error);
+        handleErrorResponse(error);
+      });
 
-  update(id: number, updateWeatherForecastDto: UpdateWeatherForecastDto) {
-    return `This action updates a #${id} weatherForecast`;
-  }
+    const weatherData: WeatherData[] = [];
+    for (let i = 0; i < response.daily.weather_code.length; i++) {
+      const condition = mapWeatherCodeToCondition(
+        response.daily.weather_code[i],
+      );
 
-  remove(id: number) {
-    return `This action removes a #${id} weatherForecast`;
+      const formattedDate = convertDateToDayMonth(response.daily.time[i]);
+
+      weatherData.push({
+        date: formattedDate,
+        condition: condition,
+        minTemperature: response.daily.temperature_2m_min[i],
+        maxTemperature: response.daily.temperature_2m_max[i],
+      });
+    }
+
+    return weatherData;
   }
 }
