@@ -1,75 +1,57 @@
 import { Injectable } from '@nestjs/common';
-import { fetchWeatherApi } from 'openmeteo';
+import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
+import { handleErrorResponse } from 'src/helper/errorResponse';
+import { mapWeatherCodeToCondition } from './helper/map-weather-code-to-condition';
+import { WeatherEnum } from './enums/weather.enum';
+import { convertDateToDayMonth } from 'src/helper/convertDateToDayMonth';
 
+interface WeatherData {
+  date: string;
+  condition: WeatherEnum;
+  minTemperature: number;
+  maxTemperature: number;
+}
 @Injectable()
 export class WeatherForecastsService {
-  async getWeatherForecasts(query) {
-    console.log('Query:', query);
+  constructor(private readonly configService: ConfigService) {}
+
+  async getDailyWeatherForecasts(query) {
+    const url = this.configService.get('OpenMeteo.apiUrl');
     const params = {
-      latitude: 3.046245,
-      longitude: 101.768586,
-      hourly: 'temperature_2m',
-    };
-    const url = 'https://api.open-meteo.com/v1/forecast';
-    const responses = await fetchWeatherApi(url, params);
-
-    // Process first location. Add a for-loop for multiple locations or weather models
-    const response = responses[0];
-
-    // Attributes for timezone and location
-    const utcOffsetSeconds = response.utcOffsetSeconds();
-    const timezone = response.timezone();
-    const timezoneAbbreviation = response.timezoneAbbreviation();
-    const latitude = response.latitude();
-    const longitude = response.longitude();
-
-    console.log('Timezone:', timezone ? timezone : 'No timezone available');
-    console.log(
-      'Timezone Abbreviation:',
-      timezoneAbbreviation
-        ? timezoneAbbreviation
-        : 'No timezone abbreviation available',
-    );
-    console.log(
-      'UTC Offset:',
-      utcOffsetSeconds ? utcOffsetSeconds : 'No UTC offset available',
-    );
-    console.log('Latitude:', latitude ? latitude : 'No latitude available');
-    console.log('Longitude:', longitude ? longitude : 'No longitude available');
-
-    const hourly = response.hourly()!;
-
-    // Note: The order of weather variables in the URL query and the indices below need to match!
-    const weatherData = {
-      hourly: {
-        time: [
-          ...Array(
-            (Number(hourly.timeEnd()) - Number(hourly.time())) /
-              hourly.interval(),
-          ),
-        ].map(
-          (_, i) =>
-            new Date(
-              (Number(hourly.time()) +
-                i * hourly.interval() +
-                utcOffsetSeconds) *
-                1000,
-            ),
-        ),
-        temperature2m: hourly.variables(0)!.valuesArray()!,
-      },
+      latitude: query.latitude,
+      longitude: query.longitude,
+      daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+      timezone: 'auto',
     };
 
-    console.log('Weather Data:', weatherData);
+    // Fetching weather data from Open-Meteo API
+    const response = await axios
+      .get(url, { params })
+      .then((res) => {
+        return res.data;
+      })
+      .catch((error) => {
+        console.error('Error fetching weather data:', error);
+        handleErrorResponse(error);
+      });
 
-    // `weatherData` now contains a simple structure with arrays for datetime and weather data
-    for (let i = 0; i < weatherData.hourly.time.length; i++) {
-      console.log(
-        weatherData.hourly.time[i].toISOString(),
-        weatherData.hourly.temperature2m[i],
+    const weatherData: WeatherData[] = [];
+    for (let i = 0; i < response.daily.weather_code.length; i++) {
+      const condition = mapWeatherCodeToCondition(
+        response.daily.weather_code[i],
       );
+
+      const formattedDate = convertDateToDayMonth(response.daily.time[i]);
+
+      weatherData.push({
+        date: formattedDate,
+        condition: condition,
+        minTemperature: response.daily.temperature_2m_min[i],
+        maxTemperature: response.daily.temperature_2m_max[i],
+      });
     }
 
-    return 'Weather forecasts retrieved successfully';
+    return weatherData;
   }
 }

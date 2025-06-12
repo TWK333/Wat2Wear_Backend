@@ -1,9 +1,7 @@
 import { WeatherEnum } from '../enums/weather.enum';
 
-export const mapWeatherCodeToCondition = (
-  code: number,
-): WeatherEnum | undefined => {
-  //The codes are based on the Open-Meteo weather codes.
+export const mapWeatherCodeToCondition = (code: number): WeatherEnum => {
+  //These codes are based on the Open-Meteo weather codes.
   const sunnyCode = [0];
   const partlyCloudyCode = [1];
   const cloudyCode = [2, 3, 45, 48];
@@ -39,4 +37,6 @@ export const mapWeatherCodeToCondition = (
   if (rainyThunderCode.includes(code)) {
     return WeatherEnum.RAIN_THUNDER;
   }
+
+  return WeatherEnum.PARTLY_CLOUDY; // Default condition if no match is found
 };

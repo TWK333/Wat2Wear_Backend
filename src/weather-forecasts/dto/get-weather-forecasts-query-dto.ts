@@ -1,5 +1,15 @@
-// import { Type } from 'class-transformer';
-// import { ApiProperty } from '@nestjs/swagger';
-// import { IsOptional, IsString, IsNumber, IsArray } from 'class-validator';
+import { Type } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNumber } from 'class-validator';
 
-export class GetWeatherForecastsQueryDto {}
+export class GetWeatherForecastsQueryDto {
+  @ApiProperty({ required: true, type: 'number' })
+  @IsNumber()
+  @Type(() => Number)
+  latitude: number;
+
+  @ApiProperty({ required: true, type: 'number' })
+  @IsNumber()
+  @Type(() => Number)
+  longitude: number;
+}
