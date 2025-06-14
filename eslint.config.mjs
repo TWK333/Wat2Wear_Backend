@@ -33,7 +33,26 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/interface-name-prefix': 'off',
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: ['src/*'],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          // Check FindOptions up to 3 layers
+          selector:
+            "ObjectExpression > .properties[key.name='where'] > .value > .properties:not(:has(CallExpression)):not(SpreadElement), ObjectExpression > .properties[key.name='where'] > .value > .properties > .value > .properties:not(:has(CallExpression)):not(SpreadElement), ObjectExpression > .properties[key.name='where'] > .value > .properties > .value > .properties > .value > .properties:not(:has(CallExpression)):not(SpreadElement)",
+          message:
+            'Unsafe where condition, that can leak data. Use Equal() instead.',
+        },
+      ],
     },
   },
 );

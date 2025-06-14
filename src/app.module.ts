@@ -11,6 +11,8 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { WeatherForecastsModule } from './weather-forecasts/weather-forecasts.module';
 import { ConfigModule } from '@nestjs/config';
 import configuration from './config/configuration';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import databaseConfig from './config/database.config';
 
 @Module({
   imports: [
@@ -19,13 +21,14 @@ import configuration from './config/configuration';
       load: [configuration],
     }),
     TypeOrmModule.forRootAsync({
-      host: process.env.DB_HOST,
-      port: parseInt(process.env.DB_PORT, 10) || 5432,
-      username: process.env.DB_USERNAME,
-      password: process.env.DB_PASSWORD,
-      database: process.env.DB_NAME,
-      type: 'postgres',
-    })
+      imports: [ConfigModule],
+      useFactory: () => ({
+        ...databaseConfig,
+        synchronize: true,
+        keepConnectionAlive: true,
+        autoLoadEntities: true,
+      }),
+    }),
     UsersModule,
     AuthModule,
     OutfitsModule,
