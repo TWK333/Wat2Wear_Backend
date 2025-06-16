@@ -1,10 +1,12 @@
 import { User } from 'src/users/entities/user.entity';
+import { Outfit } from 'src/outfits/entities/outfit.entity';
 import {
   Column,
   CreateDateColumn,
   DeleteDateColumn,
   Entity,
   JoinColumn,
+  ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -45,5 +47,6 @@ export class ClothingItem {
   @JoinColumn({ name: 'user_id', referencedColumnName: 'id' })
   user: User;
 
-  // TO-DO: ManyToMany
+  @ManyToMany(() => Outfit, (outfit) => outfit.clothingItems)
+  outfits: Outfit[];
 }

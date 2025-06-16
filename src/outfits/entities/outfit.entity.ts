@@ -1,3 +1,4 @@
+import { ClothingItem } from 'src/clothing-items/entities/clothing-item.entity';
 import { OutfitSchedule } from 'src/outfit-schedules/entities/outfit-schedule.entity';
 import { User } from 'src/users/entities/user.entity';
 import {
@@ -6,6 +7,8 @@ import {
   DeleteDateColumn,
   Entity,
   JoinColumn,
+  JoinTable,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -33,7 +36,19 @@ export class Outfit {
   user: User;
 
   @OneToMany(() => OutfitSchedule, (outfitSchedule) => outfitSchedule.outfit)
-  outfitSchedules: OutfitSchedule[];
+  outfitSchedules?: OutfitSchedule[];
 
-  // TO-DO: ManyToMany
+  @ManyToMany(() => ClothingItem, (clothingItem) => clothingItem.outfits)
+  @JoinTable({
+    name: 'outfit_clothing_items',
+    joinColumn: {
+      name: 'outfit_id',
+      referencedColumnName: 'id',
+    },
+    inverseJoinColumn: {
+      name: 'clothing_item_id',
+      referencedColumnName: 'id',
+    },
+  })
+  clothingItems: ClothingItem[];
 }

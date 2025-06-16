@@ -1,7 +1,8 @@
-import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import 'dotenv/config';
+import { CustomNamingStrategy } from 'src/database/naming-strategies/custom-naming-strategies';
+import { DataSourceOptions } from 'typeorm';
 
-const productionDatabaseConfig: PostgresConnectionOptions = {
+const productionDatabaseConfig: DataSourceOptions = {
   type: process.env.DB_TYPE as any,
   url: process.env.DB_URL,
   host: process.env.DB_HOST,
@@ -10,6 +11,7 @@ const productionDatabaseConfig: PostgresConnectionOptions = {
   password: process.env.DB_PASS,
   database: process.env.DB_NAME,
   entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+  namingStrategy: new CustomNamingStrategy(),
 };
 
 export default productionDatabaseConfig;

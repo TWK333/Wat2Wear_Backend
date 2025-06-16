@@ -46,5 +46,5 @@ export class Notification {
     (outfitSchedule) => outfitSchedule.notification,
   )
   @JoinColumn({ name: 'schedule_id', referencedColumnName: 'id' })
-  outfitSchedule: OutfitSchedule;
+  outfitSchedule?: OutfitSchedule;
 }

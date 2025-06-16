@@ -48,14 +48,14 @@ export class User {
   settings: UserSetting;
 
   @OneToMany(() => Outfit, (outfit) => outfit.user)
-  outfits: Outfit[];
+  outfits?: Outfit[];
 
   @OneToMany(() => ClothingItem, (clothingItem) => clothingItem.user)
-  clothingItems: ClothingItem[];
+  clothingItems?: ClothingItem[];
 
   @OneToMany(() => Notification, (notification) => notification.user)
-  notifications: Notification[];
+  notifications?: Notification[];
 
   @OneToMany(() => OutfitSchedule, (outfitSchedule) => outfitSchedule.user)
-  outfitSchedules: OutfitSchedule;
+  outfitSchedules?: OutfitSchedule[];
 }
