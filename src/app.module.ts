@@ -11,7 +11,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { WeatherForecastsModule } from './weather-forecasts/weather-forecasts.module';
 import { ConfigModule } from '@nestjs/config';
 import configuration from './config/configuration';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -22,10 +22,9 @@ import databaseConfig from './config/database.config';
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: () => ({
+      useFactory: (): TypeOrmModuleOptions => ({
         ...databaseConfig,
-        synchronize: true,
-        keepConnectionAlive: true,
+        synchronize: false,
         autoLoadEntities: true,
       }),
     }),

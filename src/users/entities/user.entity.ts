@@ -29,7 +29,7 @@ export class User {
   @Column({ type: 'varchar', length: 255, nullable: false })
   password: string;
 
-  @Column({ length: 255, nullable: true })
+  @Column({ type: 'varchar', length: 255, nullable: true })
   imageUrl: string;
 
   @Column({ type: 'jsonb', nullable: true })

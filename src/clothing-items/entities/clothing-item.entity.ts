@@ -25,7 +25,7 @@ export class ClothingItem {
   @Column({ type: 'varchar', length: 255, nullable: false })
   color: string;
 
-  @Column({ length: 255, nullable: false })
+  @Column({ type: 'varchar', length: 255, nullable: false })
   imageUrl: string;
 
   @Column({ type: 'jsonb', nullable: true })

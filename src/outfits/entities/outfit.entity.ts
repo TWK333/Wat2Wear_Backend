@@ -19,7 +19,7 @@ export class Outfit {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
 
-  @Column({ length: 255, nullable: false })
+  @Column({ type: 'varchar', length: 255, nullable: false })
   imageUrl: string;
 
   @CreateDateColumn({ type: 'timestamp' })
