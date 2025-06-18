@@ -30,7 +30,10 @@ export class User {
   password: string;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
-  imageUrl: string;
+  imagePath: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: false })
+  imageFileId: string;
 
   @Column({ type: 'jsonb', nullable: true })
   details?: string;

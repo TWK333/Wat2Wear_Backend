@@ -20,7 +20,10 @@ export class Outfit {
   id: number;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
-  imageUrl: string;
+  imagePath: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: false })
+  imageFileId: string;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

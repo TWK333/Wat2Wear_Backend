@@ -12,6 +12,7 @@ import { WeatherForecastsModule } from './weather-forecasts/weather-forecasts.mo
 import { ConfigModule } from '@nestjs/config';
 import configuration from './config/configuration';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { UploadModule } from './upload/upload.module';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -36,6 +37,7 @@ import databaseConfig from './config/database.config';
     OutfitSchedulesModule,
     NotificationsModule,
     WeatherForecastsModule,
+    UploadModule,
   ],
   controllers: [AppController],
   providers: [AppService],

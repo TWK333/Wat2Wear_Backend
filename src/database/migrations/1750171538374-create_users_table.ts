@@ -34,7 +34,7 @@ export class CreateUsersTable1750171538374 implements MigrationInterface {
             isNullable: false,
           },
           {
-            name: 'image_url',
+            name: 'image_path',
             type: 'varchar',
             length: '255',
             isNullable: true,

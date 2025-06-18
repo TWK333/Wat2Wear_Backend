@@ -28,7 +28,7 @@ export class CreateClothingItemsTable1750176530592
             isNullable: false,
           },
           {
-            name: 'image_url',
+            name: 'image_path',
             type: 'varchar',
             length: '255',
             isNullable: false,

@@ -26,7 +26,7 @@ export class CreateOutfitsTable1750173557817 implements MigrationInterface {
             isNullable: false,
           },
           {
-            name: 'image_url',
+            name: 'image_path',
             type: 'varchar',
             length: '255',
             isNullable: false,
