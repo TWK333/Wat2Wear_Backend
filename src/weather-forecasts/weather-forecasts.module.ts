@@ -5,5 +5,6 @@ import { WeatherForecastsController } from './weather-forecasts.controller';
 @Module({
   controllers: [WeatherForecastsController],
   providers: [WeatherForecastsService],
+  exports: [WeatherForecastsService],
 })
 export class WeatherForecastsModule {}
