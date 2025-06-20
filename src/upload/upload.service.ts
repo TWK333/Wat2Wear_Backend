@@ -1,8 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  UnprocessableEntityException,
-} from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import ImageKit from 'imagekit';
 import sharp from 'sharp';
 import { handleErrorResponse } from 'src/helper/errorResponse';
