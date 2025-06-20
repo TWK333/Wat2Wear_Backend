@@ -5,9 +5,8 @@ import {
   UploadedFiles,
   Param,
   UploadedFile,
-  Put,
-  Query,
   Delete,
+  Patch,
 } from '@nestjs/common';
 import { UploadService } from './upload.service';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
@@ -31,7 +30,7 @@ export class UploadController {
     );
   }
 
-  @Put('replace/:fileId')
+  @Patch('replace/:fileId')
   @UseInterceptors(FileInterceptor('image'))
   async replaceImage(
     @UploadedFile(UpdateImageFilesValidationPipe)

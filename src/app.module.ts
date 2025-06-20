@@ -14,6 +14,7 @@ import configuration from './config/configuration';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { UploadModule } from './upload/upload.module';
 import databaseConfig from './config/database.config';
+import { VisionModule } from './vision/vision.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import databaseConfig from './config/database.config';
     NotificationsModule,
     WeatherForecastsModule,
     UploadModule,
+    VisionModule,
   ],
   controllers: [AppController],
   providers: [AppService],

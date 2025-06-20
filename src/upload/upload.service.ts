@@ -61,17 +61,7 @@ export class UploadService {
       if (fileDetails) {
         return await this.imageKit.deleteFile(fileId);
       }
-
-      throw new UnprocessableEntityException([
-        {
-          property: 'image',
-          constraints: {
-            fileNotFound: 'Image not found',
-          },
-        },
-      ]);
     } catch (error) {
-      console.error('Error deleting image:', error);
       return handleErrorResponse(error);
     }
   }
