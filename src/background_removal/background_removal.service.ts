@@ -37,7 +37,6 @@ export class BackgroundRemovalService {
           return {
             ...file,
             buffer: Buffer.from(response.data),
-            mimetype: 'image/png',
           };
         }),
       );
