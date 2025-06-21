@@ -29,7 +29,6 @@ const extractVisionData = (
       ),
     });
   });
-  console.log('extractedData: ', extractedData);
   return extractedData;
 };
 

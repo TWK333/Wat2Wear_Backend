@@ -3,8 +3,10 @@ import { UploadService } from './upload.service';
 import ImageKit from 'imagekit';
 import { ConfigService } from '@nestjs/config';
 import { UploadController } from './upload.controller';
+import { BackgroundRemovalModule } from 'src/background_removal/background_removal.module';
 
 @Module({
+  imports: [BackgroundRemovalModule],
   controllers: [UploadController],
   providers: [
     {

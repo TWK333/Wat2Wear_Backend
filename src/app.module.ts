@@ -15,6 +15,7 @@ import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { UploadModule } from './upload/upload.module';
 import databaseConfig from './config/database.config';
 import { VisionModule } from './vision/vision.module';
+import { BackgroundRemovalModule } from './background_removal/background_removal.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { VisionModule } from './vision/vision.module';
     WeatherForecastsModule,
     UploadModule,
     VisionModule,
+    BackgroundRemovalModule,
   ],
   controllers: [AppController],
   providers: [AppService],
