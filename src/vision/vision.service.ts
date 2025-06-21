@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import * as vision from '@google-cloud/vision';
-import { handleErrorResponse } from 'src/helper/errorResponse';
 import extractVisionData from './helper/extractVisionData';
+import { handleErrorResponse } from '../helper/errorResponse';
 
 @Injectable()
 export class VisionService {
@@ -9,7 +9,7 @@ export class VisionService {
     @Inject('VISION') private readonly client: vision.ImageAnnotatorClient,
   ) {}
 
-  async analyzeImage(image: Express.Multer.File[]) {
+  async imageRecognition(image: Express.Multer.File[]) {
     const detectedObjects = await this.detectObjectsFromBuffer(image);
     const detectedLabels = await this.detectLabelsFromBuffer(image);
     const detectedColors = await this.detectColorsFromBuffer(image);

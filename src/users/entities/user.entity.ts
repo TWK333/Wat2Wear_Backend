@@ -1,7 +1,5 @@
 import { Exclude } from 'class-transformer';
-import { Outfit } from 'src/outfits/entities/outfit.entity';
-import { UserSetting } from 'src/user-settings/entities/user-setting.entity';
-import { Notification } from 'src/notifications/entities/notification.entity';
+
 import {
   Column,
   CreateDateColumn,
@@ -12,8 +10,12 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { OutfitSchedule } from 'src/outfit-schedules/entities/outfit-schedule.entity';
-import { ClothingItem } from 'src/clothing-items/entities/clothing-item.entity';
+import { UserSetting } from '../../user-settings/entities/user-setting.entity';
+import { ClothingItem } from '../../clothing-items/entities/clothing-item.entity';
+import { Outfit } from '../../outfits/entities/outfit.entity';
+import { OutfitSchedule } from '../../outfit-schedules/entities/outfit-schedule.entity';
+import { Notification } from '../../notifications/entities/notification.entity';
+
 @Entity({ name: 'users' })
 export class User {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
@@ -36,7 +38,7 @@ export class User {
   imageFileId: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  details?: string;
+  details?: object;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

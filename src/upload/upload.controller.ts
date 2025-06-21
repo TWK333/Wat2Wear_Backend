@@ -12,8 +12,7 @@ import { UploadService } from './upload.service';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { CreateImageFilesValidationPipe } from './pipes/create-image-files-validation.pipe';
 import { UpdateImageFilesValidationPipe } from './pipes/update-image-files-validation.pipe';
-import { successResponse } from 'src/helper/response';
-
+import { successResponse } from '../helper/response';
 @Controller('upload')
 export class UploadController {
   constructor(private readonly uploadService: UploadService) {}

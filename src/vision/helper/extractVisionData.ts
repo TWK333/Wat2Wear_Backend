@@ -33,3 +33,17 @@ const extractVisionData = (
 };
 
 export default extractVisionData;
+
+// The extracted format:
+// [
+//     {
+//         object: Hat
+//         label: Hat|Cap|Baseball Cap|Cricket Cap,
+//         color: black
+//     },
+//     {
+//         object: Dress
+//         label: Dress,
+//         color: red
+//     },
+// ]

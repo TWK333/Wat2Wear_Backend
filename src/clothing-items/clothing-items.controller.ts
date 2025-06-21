@@ -8,12 +8,13 @@ import {
   Delete,
   UseInterceptors,
   UploadedFiles,
+  Req,
 } from '@nestjs/common';
 import { ClothingItemsService } from './clothing-items.service';
 import { UpdateClothingItemDto } from './dto/update-clothing-item.dto';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { CreateImageFilesValidationPipe } from './pipes/create-image-files-validation.pipe';
-import { successResponse } from 'src/helper/response';
+import { successResponse } from '../helper/response';
 
 @Controller('clothing-items')
 export class ClothingItemsController {
@@ -24,9 +25,13 @@ export class ClothingItemsController {
   async create(
     @UploadedFiles(CreateImageFilesValidationPipe)
     image: Express.Multer.File[],
+    @Req() req,
   ) {
     return successResponse(
-      this.clothingItemsService.create(image),
+      this.clothingItemsService.create(
+        image,
+        +req['userId'] ? +req['userId'] : 1,
+      ),
       'Clothing item created successfully',
     );
   }

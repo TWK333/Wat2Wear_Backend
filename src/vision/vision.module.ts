@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { VisionService } from './vision.service';
 import { VisionController } from './vision.controller';
-import { googleCredentials } from 'src/config/google-credentials';
 import * as vision from '@google-cloud/vision';
+import { googleCredentials } from '../config/google-credentials';
 
 @Module({
   controllers: [VisionController],

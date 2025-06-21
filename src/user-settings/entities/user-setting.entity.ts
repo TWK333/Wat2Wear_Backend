@@ -1,4 +1,3 @@
-import { User } from 'src/users/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -9,6 +8,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { User } from '../../users/entities/user.entity';
+
 @Entity({ name: 'user_settings' })
 export class UserSetting {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

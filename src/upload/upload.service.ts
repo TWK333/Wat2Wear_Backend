@@ -1,26 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
 import ImageKit from 'imagekit';
 import sharp from 'sharp';
-import { BackgroundRemovalService } from 'src/background_removal/background_removal.service';
-import { handleErrorResponse } from 'src/helper/errorResponse';
+import { handleErrorResponse } from '../helper/errorResponse';
 
 @Injectable()
 export class UploadService {
-  constructor(
-    @Inject('IMAGEKIT') private readonly imageKit: ImageKit,
-    private readonly backgroundRemovalService: BackgroundRemovalService,
-  ) {}
+  constructor(@Inject('IMAGEKIT') private readonly imageKit: ImageKit) {}
 
   async uploadImage(
-    images: Express.Multer.File[],
+    file: Express.Multer.File[],
     folder?: string,
   ): Promise<any> {
     try {
-      const files =
-        (await this.backgroundRemovalService.removeImageBackground(images)) ??
-        images;
       return await Promise.all(
-        files.map(async (f) => {
+        file.map(async (f) => {
           const webpImage = await this.convertAndCompressImageToWebp({
             buffer: f.buffer,
             mimeType: f.mimetype,

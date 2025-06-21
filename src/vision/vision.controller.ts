@@ -6,8 +6,8 @@ import {
 } from '@nestjs/common';
 import { VisionService } from './vision.service';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { successResponse } from 'src/helper/response';
 import extractVisionData from './helper/extractVisionData';
+import { successResponse } from '../helper/response';
 
 @Controller('vision')
 export class VisionController {

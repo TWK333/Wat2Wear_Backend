@@ -11,7 +11,9 @@ describe('BackgroundRemovalController', () => {
       providers: [BackgroundRemovalService],
     }).compile();
 
-    controller = module.get<BackgroundRemovalController>(BackgroundRemovalController);
+    controller = module.get<BackgroundRemovalController>(
+      BackgroundRemovalController,
+    );
   });
 
   it('should be defined', () => {
