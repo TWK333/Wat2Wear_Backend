@@ -19,15 +19,11 @@ export class UpdateImageFilesValidationPipe implements PipeTransform {
     //     size: 2107842
     // }
 
-    console.log('value: ', value);
-
     const { fieldname, ...rest }: any = value;
     const imageObject = {
       name: fieldname,
       value: rest,
     };
-
-    console.log('imageObject: ', imageObject);
 
     const isImageExist = imageObject.name === 'image';
 
