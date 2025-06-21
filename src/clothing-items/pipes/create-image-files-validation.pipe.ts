@@ -19,7 +19,6 @@ export class CreateImageFilesValidationPipe implements PipeTransform {
     //     size: 2107842
     // }
 
-    console.log('value: ', value);
     const imageArray = Object.entries(value).map(([k, v]) => {
       const { fieldname, ...rest }: any = v;
       return {
