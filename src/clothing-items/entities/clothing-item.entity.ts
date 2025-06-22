@@ -1,5 +1,5 @@
-import { User } from 'src/users/entities/user.entity';
-import { Outfit } from 'src/outfits/entities/outfit.entity';
+import { User } from '../../users/entities/user.entity';
+import { Outfit } from '../../outfits/entities/outfit.entity';
 import {
   Column,
   CreateDateColumn,
@@ -13,6 +13,8 @@ import {
 } from 'typeorm';
 @Entity({ name: 'clothing_items' })
 export class ClothingItem {
+  public static path_name = 'clothing_items';
+
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
 
@@ -26,13 +28,13 @@ export class ClothingItem {
   color: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
-  imagePath: string;
+  imageUrl: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
   imageFileId: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  details?: string;
+  details?: object;
 
   @Column({ type: 'boolean', default: false })
   isFavorite: boolean;

@@ -1,11 +1,21 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { OutfitSchedulesService } from './outfit-schedules.service';
 import { CreateOutfitScheduleDto } from './dto/create-outfit-schedule.dto';
 import { UpdateOutfitScheduleDto } from './dto/update-outfit-schedule.dto';
 
 @Controller('outfit-schedules')
 export class OutfitSchedulesController {
-  constructor(private readonly outfitSchedulesService: OutfitSchedulesService) {}
+  constructor(
+    private readonly outfitSchedulesService: OutfitSchedulesService,
+  ) {}
 
   @Post()
   create(@Body() createOutfitScheduleDto: CreateOutfitScheduleDto) {
@@ -23,7 +33,10 @@ export class OutfitSchedulesController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOutfitScheduleDto: UpdateOutfitScheduleDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateOutfitScheduleDto: UpdateOutfitScheduleDto,
+  ) {
     return this.outfitSchedulesService.update(+id, updateOutfitScheduleDto);
   }
 

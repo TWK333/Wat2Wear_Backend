@@ -1,6 +1,3 @@
-import { ClothingItem } from 'src/clothing-items/entities/clothing-item.entity';
-import { OutfitSchedule } from 'src/outfit-schedules/entities/outfit-schedule.entity';
-import { User } from 'src/users/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -14,13 +11,17 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { OutfitSchedule } from '../../outfit-schedules/entities/outfit-schedule.entity';
+import { User } from '../../users/entities/user.entity';
+import { ClothingItem } from '../../clothing-items/entities/clothing-item.entity';
+
 @Entity({ name: 'outfits' })
 export class Outfit {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
-  imagePath: string;
+  imageUrl: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
   imageFileId: string;

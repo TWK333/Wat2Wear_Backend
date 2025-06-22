@@ -1,5 +1,3 @@
-import { User } from 'src/users/entities/user.entity';
-import { Notification } from 'src/notifications/entities/notification.entity';
 import {
   Column,
   CreateDateColumn,
@@ -11,7 +9,10 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Outfit } from 'src/outfits/entities/outfit.entity';
+import { Outfit } from '../../outfits/entities/outfit.entity';
+import { User } from '../../users/entities/user.entity';
+import { Notification } from '../../notifications/entities/notification.entity';
+
 @Entity({ name: 'outfit_schedules' })
 export class OutfitSchedule {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })

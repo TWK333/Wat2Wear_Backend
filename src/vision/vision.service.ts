@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import * as vision from '@google-cloud/vision';
-import { handleErrorResponse } from 'src/helper/errorResponse';
 import extractVisionData from './helper/extractVisionData';
+import { handleErrorResponse } from '../helper/errorResponse';
 
 @Injectable()
 export class VisionService {
@@ -9,7 +9,7 @@ export class VisionService {
     @Inject('VISION') private readonly client: vision.ImageAnnotatorClient,
   ) {}
 
-  async analyzeImage(image: Express.Multer.File[]) {
+  async imageRecognition(image: Express.Multer.File[]) {
     const detectedObjects = await this.detectObjectsFromBuffer(image);
     const detectedLabels = await this.detectLabelsFromBuffer(image);
     const detectedColors = await this.detectColorsFromBuffer(image);
@@ -17,7 +17,7 @@ export class VisionService {
     return extractVisionData(detectedObjects, detectedLabels, detectedColors);
   }
 
-  async detectObjectsFromBuffer(image: Express.Multer.File[]) {
+  private async detectObjectsFromBuffer(image: Express.Multer.File[]) {
     try {
       const detectedObjects = await Promise.all(
         image.map(async (file) => {
@@ -38,7 +38,7 @@ export class VisionService {
     }
   }
 
-  async detectLabelsFromBuffer(image: Express.Multer.File[]) {
+  private async detectLabelsFromBuffer(image: Express.Multer.File[]) {
     try {
       const labels = await Promise.all(
         image.map(async (file) => {
@@ -59,7 +59,7 @@ export class VisionService {
     }
   }
 
-  async detectColorsFromBuffer(image: Express.Multer.File[]) {
+  private async detectColorsFromBuffer(image: Express.Multer.File[]) {
     try {
       const colors = await Promise.all(
         image.map(async (file) => {

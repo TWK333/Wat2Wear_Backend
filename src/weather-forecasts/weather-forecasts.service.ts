@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
-import { handleErrorResponse } from 'src/helper/errorResponse';
 import { mapWeatherCodeToCondition } from './helper/map-weather-code-to-condition';
 import { WeatherEnum } from './enums/weather.enum';
-import { convertDateToDayMonth } from 'src/helper/convertDateToDayMonth';
+import { handleErrorResponse } from '../helper/errorResponse';
+import { convertDateToDayMonth } from '../helper/convertDateToDayMonth';
 
 interface WeatherData {
   date: string;

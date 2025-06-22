@@ -1,5 +1,5 @@
-import { OutfitSchedule } from 'src/outfit-schedules/entities/outfit-schedule.entity';
-import { User } from 'src/users/entities/user.entity';
+import { OutfitSchedule } from '../../outfit-schedules/entities/outfit-schedule.entity';
+import { User } from '../../users/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
