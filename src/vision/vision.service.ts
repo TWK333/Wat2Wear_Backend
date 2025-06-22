@@ -17,7 +17,7 @@ export class VisionService {
     return extractVisionData(detectedObjects, detectedLabels, detectedColors);
   }
 
-  async detectObjectsFromBuffer(image: Express.Multer.File[]) {
+  private async detectObjectsFromBuffer(image: Express.Multer.File[]) {
     try {
       const detectedObjects = await Promise.all(
         image.map(async (file) => {
@@ -38,7 +38,7 @@ export class VisionService {
     }
   }
 
-  async detectLabelsFromBuffer(image: Express.Multer.File[]) {
+  private async detectLabelsFromBuffer(image: Express.Multer.File[]) {
     try {
       const labels = await Promise.all(
         image.map(async (file) => {
@@ -59,7 +59,7 @@ export class VisionService {
     }
   }
 
-  async detectColorsFromBuffer(image: Express.Multer.File[]) {
+  private async detectColorsFromBuffer(image: Express.Multer.File[]) {
     try {
       const colors = await Promise.all(
         image.map(async (file) => {

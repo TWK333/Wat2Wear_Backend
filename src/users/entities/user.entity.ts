@@ -32,7 +32,7 @@ export class User {
   password: string;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
-  imagePath: string;
+  imageUrl: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
   imageFileId: string;

@@ -34,13 +34,11 @@ export class BackgroundRemovalService {
           //   Buffer.from(response.data),
           // );
 
-          return response.data
-            ? {
-                ...file,
-                mimetype: 'image/png',
-                buffer: Buffer.from(response.data),
-              }
-            : file;
+          return {
+            ...file,
+            mimetype: 'image/png',
+            buffer: Buffer.from(response.data),
+          } as Express.Multer.File;
         }),
       );
     } catch (error) {

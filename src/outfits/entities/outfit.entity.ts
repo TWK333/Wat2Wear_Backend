@@ -21,7 +21,7 @@ export class Outfit {
   id: number;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
-  imagePath: string;
+  imageUrl: string;
 
   @Column({ type: 'varchar', length: 255, nullable: false })
   imageFileId: string;

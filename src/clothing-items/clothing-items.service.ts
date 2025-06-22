@@ -1,7 +1,7 @@
-import { Injectable, UnprocessableEntityException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateClothingItemDto } from './dto/update-clothing-item.dto';
 import { ClothingItem } from './entities/clothing-item.entity';
-import { Repository } from 'typeorm';
+import { Equal, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UploadService } from '../upload/upload.service';
 import { VisionService } from '../vision/vision.service';
@@ -19,28 +19,17 @@ export class ClothingItemsService {
 
   async create(image: Express.Multer.File[], userId: number) {
     const removedBackgroundImages =
-      await this.backgroundRemovalService.removeImageBackground(image);
-
-    if (!removedBackgroundImages || removedBackgroundImages.length === 0) {
-      throw new UnprocessableEntityException('Background removal failed');
-    }
+      (await this.backgroundRemovalService.removeImageBackground(image)) ??
+      image;
 
     const uploadedImage = await this.uploadService.uploadImage(
-      removedBackgroundImages ?? image,
+      removedBackgroundImages,
       ClothingItem.path_name,
     );
 
-    if (!uploadedImage || uploadedImage.length === 0) {
-      throw new UnprocessableEntityException('Image upload failed');
-    }
-
     const imageRecognition = await this.visionService.imageRecognition(
-      removedBackgroundImages ?? image,
+      removedBackgroundImages,
     );
-
-    if (!imageRecognition || imageRecognition.length === 0) {
-      throw new UnprocessableEntityException('Image recognition failed');
-    }
 
     return await this.clothingItemRepository.manager.transaction(
       async (entityManager) => {
@@ -51,8 +40,8 @@ export class ClothingItemsService {
             type: imageRecognition[index].object,
             details: { label: imageRecognition[index].label },
             color: imageRecognition[index].color,
-            imagePath: uploadedImage[index].filePath,
-            imageFileId: uploadedImage[index].fileId,
+            imageUrl: uploadedImage[index].secure_url,
+            imageFileId: uploadedImage[index].public_id,
             user: { id: userId },
           });
 
@@ -64,19 +53,76 @@ export class ClothingItemsService {
     );
   }
 
-  async findAll() {
+  findAll() {
     return `This action returns all clothingItems`;
   }
 
-  async findOne(id: number) {
-    return `This action returns a #${id} clothingItem`;
+  findOne(id: number) {
+    return this.clothingItemRepository.findOne({
+      where: { id: Equal(id) },
+    });
   }
 
-  async update(id: number, updateClothingItemDto: UpdateClothingItemDto) {
-    return `This action updates a #${id} clothingItem`;
+  findOneOrFail(id: number) {
+    return this.findOne(id).then((result) => {
+      if (!result) {
+        throw new NotFoundException('Clothing Item Not Found');
+      }
+      return result;
+    });
+  }
+
+  async update(
+    id: number,
+    newImage?: Express.Multer.File,
+    updateClothingItemDto?: UpdateClothingItemDto,
+  ) {
+    const clothingItem = await this.findOneOrFail(id);
+
+    if (newImage) {
+      const removedBackgroundImages =
+        (
+          await this.backgroundRemovalService.removeImageBackground([newImage])
+        )[0] ?? newImage;
+
+      const uploadedImage = await this.uploadService.replaceImage(
+        clothingItem.imageFileId,
+        removedBackgroundImages,
+        ClothingItem.path_name,
+      );
+
+      const imageRecognition = await this.visionService.imageRecognition([
+        removedBackgroundImages,
+      ]);
+
+      return await this.clothingItemRepository.update(id, {
+        imageFileId: uploadedImage.public_id,
+        imageUrl: uploadedImage.secure_url,
+        type: imageRecognition[0].object,
+        color: imageRecognition[0].color,
+        details: {
+          label: imageRecognition[0].label,
+          ...clothingItem.details,
+        },
+      });
+    }
+
+    return await this.clothingItemRepository.update(id, {
+      name: updateClothingItemDto.name ?? clothingItem.name,
+      details: updateClothingItemDto?.details
+        ? { ...clothingItem.details, ...updateClothingItemDto.details }
+        : clothingItem.details,
+      isFavorite: updateClothingItemDto.isFavorite ?? clothingItem.isFavorite,
+    });
   }
 
   async remove(id: number) {
-    return `This action removes a #${id} clothingItem`;
+    this.clothingItemRepository.manager.transaction(async (entityManager) => {
+      const clothingItem = await this.findOneOrFail(id);
+
+      await this.uploadService.deleteImage(clothingItem.imageFileId);
+
+      return await entityManager.softDelete(ClothingItem, id);
+    });
   }
 }

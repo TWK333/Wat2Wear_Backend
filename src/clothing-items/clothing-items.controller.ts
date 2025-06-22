@@ -9,12 +9,16 @@ import {
   UseInterceptors,
   UploadedFiles,
   Req,
+  UploadedFile,
+  Query,
 } from '@nestjs/common';
 import { ClothingItemsService } from './clothing-items.service';
 import { UpdateClothingItemDto } from './dto/update-clothing-item.dto';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { CreateImageFilesValidationPipe } from './pipes/create-image-files-validation.pipe';
 import { successResponse } from '../helper/response';
+import { UpdateImageFilesValidationPipe } from './pipes/update-image-files-validation.pipe';
+import { FindAllClothingItemDto } from './dto/find-all-clothing-item.dto';
 
 @Controller('clothing-items')
 export class ClothingItemsController {
@@ -37,7 +41,7 @@ export class ClothingItemsController {
   }
 
   @Get()
-  findAll() {
+  findAll(@Query() query: FindAllClothingItemDto) {
     return successResponse(
       this.clothingItemsService.findAll(),
       'Clothing items retrieved successfully',
@@ -47,18 +51,21 @@ export class ClothingItemsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return successResponse(
-      this.clothingItemsService.findOne(+id),
+      this.clothingItemsService.findOneOrFail(+id),
       'Clothing item retrieved successfully',
     );
   }
 
   @Patch(':id')
+  @UseInterceptors(FileInterceptor('image'))
   update(
     @Param('id') id: string,
-    @Body() updateClothingItemDto: UpdateClothingItemDto,
+    @UploadedFile(UpdateImageFilesValidationPipe)
+    image?: Express.Multer.File,
+    @Body() updateClothingItemDto?: UpdateClothingItemDto,
   ) {
     return successResponse(
-      this.clothingItemsService.update(+id, updateClothingItemDto),
+      this.clothingItemsService.update(+id, image, updateClothingItemDto),
       'Clothing item updated successfully',
     );
   }

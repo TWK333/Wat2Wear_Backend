@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import { VisionService } from './vision.service';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import extractVisionData from './helper/extractVisionData';
 import { successResponse } from '../helper/response';
 
 @Controller('vision')
@@ -16,15 +15,8 @@ export class VisionController {
   @Post('detect')
   @UseInterceptors(FilesInterceptor('image'))
   async detectImage(@UploadedFiles() image: Express.Multer.File[]) {
-    const detectedObjects =
-      await this.visionService.detectObjectsFromBuffer(image);
-    const detectedLabels =
-      await this.visionService.detectLabelsFromBuffer(image);
-    const detectedColors =
-      await this.visionService.detectColorsFromBuffer(image);
-
     return successResponse(
-      extractVisionData(detectedObjects, detectedLabels, detectedColors),
+      await this.visionService.imageRecognition(image),
       'Image analysis completed successfully',
     );
   }
