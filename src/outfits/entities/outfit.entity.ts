@@ -17,6 +17,8 @@ import { ClothingItem } from '../../clothing-items/entities/clothing-item.entity
 
 @Entity({ name: 'outfits' })
 export class Outfit {
+  public static path_name = 'wat2wear/outfits';
+
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
 

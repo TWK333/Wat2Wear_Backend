@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateClothingItemDto } from './dto/update-clothing-item.dto';
 import { ClothingItem } from './entities/clothing-item.entity';
-import { Equal, Repository } from 'typeorm';
+import { Equal, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UploadService } from '../upload/upload.service';
 import { VisionService } from '../vision/vision.service';
@@ -40,8 +40,8 @@ export class ClothingItemsService {
             type: imageRecognition[index].object,
             details: { label: imageRecognition[index].label },
             color: imageRecognition[index].color,
-            imageUrl: uploadedImage[index].secure_url,
-            imageFileId: uploadedImage[index].public_id,
+            imageUrl: uploadedImage[index].imageUrl,
+            imageFileId: uploadedImage[index].imageFileId,
             user: { id: userId },
           });
 
@@ -72,6 +72,20 @@ export class ClothingItemsService {
     });
   }
 
+  findByIds(id: number[]) {
+    return this.clothingItemRepository.findBy({
+      id: In(id),
+    });
+  }
+
+  findByIdsOrFail(id: number[]) {
+    const result = this.findByIds(id);
+    if (!result) {
+      throw new NotFoundException('Clothing Items Not Found');
+    }
+    return result;
+  }
+
   async update(
     id: number,
     newImage?: Express.Multer.File,
@@ -96,8 +110,8 @@ export class ClothingItemsService {
       ]);
 
       return await this.clothingItemRepository.update(id, {
-        imageFileId: uploadedImage.public_id,
-        imageUrl: uploadedImage.secure_url,
+        imageFileId: uploadedImage.ImageFileId,
+        imageUrl: uploadedImage.imageUrl,
         type: imageRecognition[0].object,
         color: imageRecognition[0].color,
         details: {

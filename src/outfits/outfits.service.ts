@@ -1,26 +1,113 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateOutfitDto } from './dto/create-outfit.dto';
 import { UpdateOutfitDto } from './dto/update-outfit.dto';
+import { Equal, Repository } from 'typeorm';
+import { Outfit } from './entities/outfit.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { UploadService } from '../upload/upload.service';
+import { ClothingItemsService } from '../clothing-items/clothing-items.service';
+import { FindAllOutfitsDto } from './dto/find-all-outfits-dto';
 
 @Injectable()
 export class OutfitsService {
-  create(createOutfitDto: CreateOutfitDto) {
-    return 'This action adds a new outfit';
+  constructor(
+    @InjectRepository(Outfit)
+    private readonly outfitsRepository: Repository<Outfit>,
+    private readonly uploadService: UploadService,
+    private readonly clothingItemService: ClothingItemsService,
+  ) {}
+
+  async create(createOutfitDto: CreateOutfitDto, image: Express.Multer.File) {
+    const uploadedImage = await this.uploadService.uploadImage(
+      [image],
+      Outfit.path_name,
+    );
+
+    const clothingItems = await this.clothingItemService.findByIdsOrFail(
+      createOutfitDto.clothingItemIds,
+    );
+
+    const outfit = this.outfitsRepository.create({
+      imageFileId: uploadedImage.imageFileId,
+      imageUrl: uploadedImage.imageUrl,
+      clothingItems: clothingItems,
+    });
+    return await this.outfitsRepository.save(outfit);
   }
 
-  findAll() {
-    return `This action returns all outfits`;
+  findAll(id: number, query?: FindAllOutfitsDto) {
+    const queries: any = {};
+
+    const searchIsFavourite = query.search?.isFavourite;
+
+    if (searchIsFavourite !== undefined) {
+      queries['isFavourite'] = Equal(searchIsFavourite);
+    }
+
+    const outfitsQueryBuilder = this.outfitsRepository
+      .createQueryBuilder('outfit')
+      .leftJoinAndSelect('outfit.user', 'user')
+      .leftJoinAndSelect('outfit.clothingItems', 'clothingItems')
+      .where('1 = 1');
+
+    if (id) {
+      outfitsQueryBuilder.andWhere('outfit.userId = :userId', {
+        userId: id,
+      });
+    }
+
+    return outfitsQueryBuilder
+      .andWhere(queries)
+      .getMany()
+      .then((result) => {
+        return result;
+      });
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} outfit`;
+    return this.outfitsRepository.findOne({
+      where: {
+        id: Equal(id),
+      },
+    });
   }
 
-  update(id: number, updateOutfitDto: UpdateOutfitDto) {
-    return `This action updates a #${id} outfit`;
+  findOneOrFail(id: number) {
+    const result = this.findOne(id);
+    if (!result) {
+      throw new NotFoundException('Outfit Not Found');
+    }
+    return result;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} outfit`;
+  async update(
+    id: number,
+    updateOutfitDto: UpdateOutfitDto,
+    image: Express.Multer.File,
+  ) {
+    const outfit = await this.findOneOrFail(id);
+
+    if (image) {
+      const uploadedImage = await this.uploadService.uploadImage(
+        [image],
+        Outfit.path_name,
+      );
+
+      outfit.clothingItems = await this.clothingItemService.findByIdsOrFail(
+        updateOutfitDto.clothingItemIds,
+      );
+
+      return await this.outfitsRepository.update(id, {
+        imageFileId: uploadedImage.imageFileId,
+        imageUrl: uploadedImage.imageUrl,
+        clothingItems: outfit.clothingItems,
+      });
+    }
+  }
+
+  async remove(id: number) {
+    const outfit = await this.findOneOrFail(id);
+
+    return await this.outfitsRepository.softDelete(outfit);
   }
 }

@@ -83,7 +83,7 @@ export class UploadService {
             (resolve, reject) => {
               const uploadStream = this.cloudinary.uploader.upload_stream(
                 {
-                  folder: 'wat2wear/' + (folder ?? 'default'),
+                  folder: folder ?? 'default',
                   public_id: webpImage.originalName.replace('.webp', ''), // Remove file extension for the image name
                 },
                 (error, result) => {
@@ -97,8 +97,8 @@ export class UploadService {
           );
 
           return {
-            public_id: result.public_id,
-            secure_url: result.secure_url,
+            imageFileId: result.public_id,
+            imageUrl: result.secure_url,
           };
         }),
       );
