@@ -13,7 +13,7 @@ import {
 } from 'typeorm';
 @Entity({ name: 'clothing_items' })
 export class ClothingItem {
-  public static path_name = 'clothing_items';
+  public static path_name = 'wat2wear/clothing_items';
 
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
