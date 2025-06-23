@@ -12,13 +12,18 @@ export class Details {
   brand?: string;
 }
 
-export class FindAllClothingItemDto {
+export class ClothingItemSearchQueryDto {
   @ApiProperty({ required: false, type: 'string' })
   @IsString()
   name?: string;
 
   @ApiProperty({ required: false, type: Details })
   details?: Details;
+}
+
+export class FindAllClothingItemDto {
+  @ApiProperty({ required: false, type: ClothingItemSearchQueryDto })
+  search?: ClothingItemSearchQueryDto;
 
   @ApiProperty({ required: false, type: 'boolean' })
   @IsBoolean()

@@ -32,45 +32,45 @@ export class ClothingItemsController {
     @Req() req,
   ) {
     return successResponse(
-      this.clothingItemsService.create(image, +req.user['userId']),
+      await this.clothingItemsService.create(image, +req.user['userId']),
       'Clothing item created successfully',
     );
   }
 
   @Get()
-  findAll(@Query() query: FindAllClothingItemDto) {
+  async findAll(@Req() req, @Query() query: FindAllClothingItemDto) {
     return successResponse(
-      this.clothingItemsService.findAll(),
+      await this.clothingItemsService.findAll(+req.user['userId'], query),
       'Clothing items retrieved successfully',
     );
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string) {
     return successResponse(
-      this.clothingItemsService.findOneOrFail(+id),
+      await this.clothingItemsService.findOneOrFail(+id),
       'Clothing item retrieved successfully',
     );
   }
 
   @Patch(':id')
   @UseInterceptors(FileInterceptor('image'))
-  update(
+  async update(
     @Param('id') id: string,
     @UploadedFile(UpdateImageFilesValidationPipe)
     image?: Express.Multer.File,
     @Body() updateClothingItemDto?: UpdateClothingItemDto,
   ) {
     return successResponse(
-      this.clothingItemsService.update(+id, image, updateClothingItemDto),
+      await this.clothingItemsService.update(+id, image, updateClothingItemDto),
       'Clothing item updated successfully',
     );
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string) {
     return successResponse(
-      this.clothingItemsService.remove(+id),
+      await this.clothingItemsService.remove(+id),
       'Clothing item removed successfully',
     );
   }

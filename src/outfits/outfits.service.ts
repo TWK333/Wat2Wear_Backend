@@ -35,7 +35,7 @@ export class OutfitsService {
     return await this.outfitsRepository.save(outfit);
   }
 
-  findAll(id: number, query?: FindAllOutfitsDto) {
+  async findAll(id: number, query?: FindAllOutfitsDto) {
     const queries: any = {};
 
     const searchIsFavourite = query.search?.isFavourite;
@@ -44,24 +44,15 @@ export class OutfitsService {
       queries['isFavourite'] = Equal(searchIsFavourite);
     }
 
-    const outfitsQueryBuilder = this.outfitsRepository
+    return this.outfitsRepository
       .createQueryBuilder('outfit')
       .leftJoinAndSelect('outfit.user', 'user')
       .leftJoinAndSelect('outfit.clothingItems', 'clothingItems')
-      .where('1 = 1');
-
-    if (id) {
-      outfitsQueryBuilder.andWhere('outfit.userId = :userId', {
+      .where('outfit.userId = :userId', {
         userId: id,
-      });
-    }
-
-    return outfitsQueryBuilder
+      })
       .andWhere(queries)
-      .getMany()
-      .then((result) => {
-        return result;
-      });
+      .getMany();
   }
 
   findOne(id: number) {

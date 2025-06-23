@@ -1,11 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateClothingItemDto } from './dto/update-clothing-item.dto';
 import { ClothingItem } from './entities/clothing-item.entity';
-import { Equal, In, Repository } from 'typeorm';
+import { Equal, ILike, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UploadService } from '../upload/upload.service';
 import { VisionService } from '../vision/vision.service';
 import { BackgroundRemovalService } from '../background_removal/background_removal.service';
+import { FindAllClothingItemDto } from './dto/find-all-clothing-item.dto';
 
 @Injectable()
 export class ClothingItemsService {
@@ -53,8 +54,37 @@ export class ClothingItemsService {
     );
   }
 
-  findAll() {
-    return `This action returns all clothingItems`;
+  async findAll(id: number, query?: FindAllClothingItemDto) {
+    const queries: any = {};
+    const searchName = query?.search?.name || '';
+    const searchBrand = query?.search?.details?.brand || '';
+    const searchSize = query?.search?.details?.size || '';
+
+    if (searchName) {
+      queries['name'] = ILike('%' + searchName + '%');
+    }
+
+    if (searchBrand) {
+      queries['details']['brand'] = ILike('%' + searchBrand + '%');
+    }
+
+    if (searchSize) {
+      queries['details']['brand'] = ILike('%' + searchSize + '%');
+    }
+
+    // OR operator queries
+    const isolatedQueries = Object.keys(queries).map((key) => {
+      return { key: queries[key] };
+    });
+
+    return this.clothingItemRepository
+      .createQueryBuilder('clothing_item')
+      .leftJoinAndSelect('clothing_item.outfits', 'outfits')
+      .where('clothing_item.userId = :userId', {
+        userId: id,
+      })
+      .andWhere(isolatedQueries)
+      .getMany();
   }
 
   findOne(id: number) {
