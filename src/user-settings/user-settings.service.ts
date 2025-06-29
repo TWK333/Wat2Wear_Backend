@@ -1,26 +1,51 @@
-import { Injectable } from '@nestjs/common';
-import { CreateUserSettingDto } from './dto/create-user-setting.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateUserSettingDto } from './dto/update-user-setting.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { UserSetting } from './entities/user-setting.entity';
+import { Equal, Repository } from 'typeorm';
 
 @Injectable()
 export class UserSettingsService {
-  create(createUserSettingDto: CreateUserSettingDto) {
-    return 'This action adds a new userSetting';
+  constructor(
+    @InjectRepository(UserSetting)
+    private readonly userSettingRepository: Repository<UserSetting>,
+  ) {}
+
+  async create(id: number, createUserSetting: any) {
+    const userSetting = this.userSettingRepository.create({
+      user: { id },
+      ...createUserSetting,
+    });
+
+    return await this.userSettingRepository.save(userSetting);
   }
 
-  findAll() {
-    return `This action returns all userSettings`;
+  async findOrCreateDefaultByUserId(id: number) {
+    const userSettings = await this.userSettingRepository.findOne({
+      where: { user: { id: Equal(id) } },
+    });
+
+    if (userSettings) {
+      return userSettings;
+    }
+
+    return await this.create(id, {
+      allowNotification: false,
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} userSetting`;
-  }
+  async update(id: number, updateUserSettingDto: UpdateUserSettingDto) {
+    const userSetting = await this.userSettingRepository.findOne({
+      where: { user: { id: Equal(id) } },
+    });
 
-  update(id: number, updateUserSettingDto: UpdateUserSettingDto) {
-    return `This action updates a #${id} userSetting`;
-  }
+    if (!userSetting) {
+      throw new NotFoundException('User settings not found');
+    }
 
-  remove(id: number) {
-    return `This action removes a #${id} userSetting`;
+    return await this.userSettingRepository.update(
+      userSetting.id,
+      updateUserSettingDto,
+    );
   }
 }

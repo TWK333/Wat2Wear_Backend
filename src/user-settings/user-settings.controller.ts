@@ -1,45 +1,38 @@
 import {
   Controller,
   Get,
-  Post,
   Body,
   Patch,
   Param,
   Delete,
+  Req,
 } from '@nestjs/common';
 import { UserSettingsService } from './user-settings.service';
-import { CreateUserSettingDto } from './dto/create-user-setting.dto';
 import { UpdateUserSettingDto } from './dto/update-user-setting.dto';
+import { successResponse } from '../helper/response';
 
 @Controller('user-settings')
 export class UserSettingsController {
   constructor(private readonly userSettingsService: UserSettingsService) {}
 
-  @Post()
-  create(@Body() createUserSettingDto: CreateUserSettingDto) {
-    return this.userSettingsService.create(createUserSettingDto);
-  }
-
-  @Get()
-  findAll() {
-    return this.userSettingsService.findAll();
-  }
-
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userSettingsService.findOne(+id);
+  async findOrCreateDefaultById(@Req() req) {
+    return successResponse(
+      await this.userSettingsService.findOrCreateDefaultByUserId(
+        +req.user['userId'],
+      ),
+      'User settings retrieved successfully',
+    );
   }
 
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateUserSettingDto: UpdateUserSettingDto,
-  ) {
-    return this.userSettingsService.update(+id, updateUserSettingDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userSettingsService.remove(+id);
+  async update(@Req() req, @Body() updateUserSettingDto: UpdateUserSettingDto) {
+    return successResponse(
+      await this.userSettingsService.update(
+        +req.user['userId'],
+        updateUserSettingDto,
+      ),
+      'User settings updated successfully',
+    );
   }
 }
