@@ -16,7 +16,7 @@ export class UserSetting {
   id: number;
 
   @Column({ type: 'boolean', default: false })
-  notification_status: boolean;
+  allowNotification: boolean;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
