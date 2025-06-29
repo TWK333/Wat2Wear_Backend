@@ -32,7 +32,7 @@ export class ClothingItemsController {
     @Req() req,
   ) {
     return successResponse(
-      await this.clothingItemsService.create(image, +req.user['userId']),
+      await this.clothingItemsService.create(image, 5),
       'Clothing item created successfully',
     );
   }

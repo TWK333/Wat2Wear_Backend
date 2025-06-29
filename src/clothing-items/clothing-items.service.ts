@@ -19,21 +19,21 @@ export class ClothingItemsService {
   ) {}
 
   async create(image: Express.Multer.File[], userId: number) {
-    const removedBackgroundImages =
-      (await this.backgroundRemovalService.removeImageBackground(image)) ??
-      image;
-
-    const uploadedImage = await this.uploadService.uploadImage(
-      removedBackgroundImages,
-      ClothingItem.path_name,
-    );
-
-    const imageRecognition = await this.visionService.imageRecognition(
-      removedBackgroundImages,
-    );
-
     return await this.clothingItemRepository.manager.transaction(
       async (entityManager) => {
+        const removedBackgroundImages =
+          (await this.backgroundRemovalService.removeImageBackground(image)) ??
+          image;
+
+        const uploadedImage = await this.uploadService.uploadImage(
+          removedBackgroundImages,
+          ClothingItem.path_name,
+        );
+
+        const imageRecognition = await this.visionService.imageRecognition(
+          removedBackgroundImages,
+        );
+
         const clothingItems: ClothingItem[] = [];
 
         for (let index = 0; index < imageRecognition.length; index++) {

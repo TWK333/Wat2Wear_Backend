@@ -1,4 +1,10 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateUserSettingDto } from './create-user-setting.dto';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsBoolean } from 'class-validator';
+import { ParseBoolean } from '../../config/decorator/ParseBoolean';
 
-export class UpdateUserSettingDto extends PartialType(CreateUserSettingDto) {}
+export class UpdateUserSettingDto {
+  @ApiProperty({ required: false, type: 'boolean' })
+  @IsBoolean({ message: 'AllowNotification must be a boolean' })
+  @ParseBoolean()
+  allowNotification: boolean;
+}

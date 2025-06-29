@@ -166,7 +166,6 @@ export class UploadService {
         originalName: image.originalName.replace(/\.[^/.]+$/, '.webp'),
       };
     } catch (error) {
-      console.error('Error converting and compressing image:', error);
       return handleErrorResponse(error);
     }
   }
