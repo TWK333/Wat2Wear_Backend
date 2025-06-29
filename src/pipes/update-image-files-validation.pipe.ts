@@ -8,7 +8,6 @@ import {
 @Injectable()
 export class UpdateImageFilesValidationPipe implements PipeTransform {
   transform(value: any, metadata: ArgumentMetadata) {
-    // "value" is an object containing the file's attributes and metadata
     // Sample value object:
     // value {
     //     fieldname: 'image',
@@ -18,6 +17,10 @@ export class UpdateImageFilesValidationPipe implements PipeTransform {
     //     buffer: <Buffer 00 00 00 20 66 74 79 70 69 73 6f 6d 00 00 02 00 69 73 6f 6d 69 73 6f 32 61 76 63 31 6d 70 34 31 00 00 00 08 66 72 65 65 00 20 07 01 6d 64 61 74 01 02 ... 2107792 more bytes>,
     //     size: 2107842
     // }
+
+    if (!value) {
+      return null;
+    }
 
     const { fieldname, ...rest }: any = value;
     const imageObject = {

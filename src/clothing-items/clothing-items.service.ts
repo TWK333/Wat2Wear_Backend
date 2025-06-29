@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { UpdateClothingItemDto } from './dto/update-clothing-item.dto';
 import { ClothingItem } from './entities/clothing-item.entity';
 import { Equal, ILike, In, Repository } from 'typeorm';
@@ -121,43 +125,28 @@ export class ClothingItemsService {
     newImage?: Express.Multer.File,
     updateClothingItemDto?: UpdateClothingItemDto,
   ) {
+    if (!newImage && !updateClothingItemDto) {
+      throw new BadRequestException('No data provided for update');
+    }
+
     const clothingItem = await this.findOneOrFail(id);
 
     if (newImage) {
-      const removedBackgroundImages =
-        (
-          await this.backgroundRemovalService.removeImageBackground([newImage])
-        )[0] ?? newImage;
-
-      const uploadedImage = await this.uploadService.replaceImage(
-        clothingItem.imageFileId,
-        removedBackgroundImages,
-        ClothingItem.path_name,
-      );
-
-      const imageRecognition = await this.visionService.imageRecognition([
-        removedBackgroundImages,
-      ]);
-
-      return await this.clothingItemRepository.update(id, {
-        imageFileId: uploadedImage.ImageFileId,
-        imageUrl: uploadedImage.imageUrl,
-        type: imageRecognition[0].object,
-        color: imageRecognition[0].color,
-        details: {
-          label: imageRecognition[0].label,
-          ...clothingItem.details,
-        },
-      });
+      return await this.handleImageUpload(clothingItem, newImage);
     }
 
-    return await this.clothingItemRepository.update(id, {
-      name: updateClothingItemDto.name ?? clothingItem.name,
+    const updatedClothingItemData: Partial<ClothingItem> = {
+      name: updateClothingItemDto?.name ?? clothingItem.name,
       details: updateClothingItemDto?.details
         ? { ...clothingItem.details, ...updateClothingItemDto.details }
         : clothingItem.details,
-      isFavorite: updateClothingItemDto.isFavorite ?? clothingItem.isFavorite,
-    });
+      isFavorite: updateClothingItemDto?.isFavorite ?? clothingItem.isFavorite,
+    };
+
+    return await this.clothingItemRepository.update(
+      id,
+      updatedClothingItemData,
+    );
   }
 
   async remove(id: number) {
@@ -168,5 +157,41 @@ export class ClothingItemsService {
 
       return await entityManager.softDelete(ClothingItem, id);
     });
+  }
+
+  async handleImageUpload(
+    clothingItem: ClothingItem,
+    newImage: Express.Multer.File,
+  ) {
+    const removedBackgroundImages =
+      (
+        await this.backgroundRemovalService.removeImageBackground([newImage])
+      )[0] ?? newImage;
+
+    const uploadedImage = await this.uploadService.replaceImage(
+      clothingItem.imageFileId,
+      removedBackgroundImages,
+      ClothingItem.path_name,
+    );
+
+    const imageRecognition = await this.visionService.imageRecognition([
+      removedBackgroundImages,
+    ]);
+
+    const updatedClothingItemData: Partial<ClothingItem> = {
+      imageFileId: uploadedImage.ImageFileId,
+      imageUrl: uploadedImage.imageUrl,
+      type: imageRecognition[0].object,
+      color: imageRecognition[0].color,
+      details: {
+        label: imageRecognition[0].label,
+        ...clothingItem.details,
+      },
+    };
+
+    return await this.clothingItemRepository.update(
+      clothingItem.id,
+      updatedClothingItemData,
+    );
   }
 }

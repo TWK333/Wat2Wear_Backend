@@ -8,7 +8,6 @@ import {
 @Injectable()
 export class CreateImageFilesValidationPipe implements PipeTransform {
   transform(value: any, metadata: ArgumentMetadata) {
-    // "value" is an object containing the file's attributes and metadata
     // Sample value object:
     // value {
     //     fieldname: 'image',

@@ -16,7 +16,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     });
   }
 
-  async validate(req: any, payload: any) {
+  async validate(payload: any) {
     await this.usersService.findOneOrFail(payload.sub);
 
     return {

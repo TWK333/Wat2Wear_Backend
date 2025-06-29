@@ -1,14 +1,21 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
-// import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Equal, Repository } from 'typeorm';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { UploadService } from '../upload/upload.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepository: Repository<User>,
+    private readonly uploadService: UploadService,
   ) {}
 
   async create(createUserDto: CreateUserDto) {
@@ -44,11 +51,55 @@ export class UsersService {
     return result;
   }
 
-  // update(id: number, updateUserDto: UpdateUserDto) {
-  //   return `This action updates a #${id} user`;
-  // }
+  async update(
+    id: number,
+    image?: Express.Multer.File,
+    updateUserDto?: UpdateUserDto,
+  ) {
+    if (!image && !updateUserDto) {
+      throw new BadRequestException('No data provided for update');
+    }
 
-  // remove(id: number) {
-  //   return `This action removes a #${id} user`;
-  // }
+    const user: any = await this.findOneOrFail(id);
+
+    if (image) {
+      return await this.handleImageUpdate(user, image);
+    }
+
+    const updatedUserData: Partial<User> = {
+      name: updateUserDto?.name ?? user.name,
+      email: updateUserDto?.email ?? user.email,
+      details: updateUserDto?.details
+        ? { ...user.details, ...updateUserDto.details }
+        : user.details,
+    };
+
+    if (updateUserDto?.password) {
+      updatedUserData.password = await bcrypt.hash(
+        updateUserDto.password,
+        await bcrypt.genSalt(12),
+      );
+    }
+
+    return await this.userRepository.update(user.id, updatedUserData);
+  }
+
+  async handleImageUpdate(user: User, image: Express.Multer.File) {
+    let result;
+    if (!user.imageUrl || !user.imageFileId) {
+      result = await this.uploadService.uploadImage([image], User.path_name);
+    } else {
+      result = await this.uploadService.replaceImage(
+        user.imageFileId,
+        image,
+        User.path_name,
+      );
+    }
+    const updatedUserData: Partial<User> = {
+      imageUrl: result.imageUrl,
+      imageFileId: result.imageFileId,
+    };
+
+    return await this.userRepository.update(user.id, updatedUserData);
+  }
 }

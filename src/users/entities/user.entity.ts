@@ -18,6 +18,8 @@ import { Notification } from '../../notifications/entities/notification.entity';
 
 @Entity({ name: 'users' })
 export class User {
+  public static readonly path_name = 'wat2wear/profiles';
+
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
 

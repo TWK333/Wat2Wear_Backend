@@ -11,16 +11,19 @@ import {
   Req,
   UploadedFile,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ClothingItemsService } from './clothing-items.service';
 import { UpdateClothingItemDto } from './dto/update-clothing-item.dto';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { CreateImageFilesValidationPipe } from './pipes/create-image-files-validation.pipe';
 import { successResponse } from '../helper/response';
-import { UpdateImageFilesValidationPipe } from './pipes/update-image-files-validation.pipe';
 import { FindAllClothingItemDto } from './dto/find-all-clothing-item.dto';
+import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
+import { CreateImageFilesValidationPipe } from '../pipes/create-image-files-validation.pipe';
+import { UpdateImageFilesValidationPipe } from '../pipes/update-image-files-validation.pipe';
 
 @Controller('clothing-items')
+@UseGuards(JWTAuthGuard)
 export class ClothingItemsController {
   constructor(private readonly clothingItemsService: ClothingItemsService) {}
 
@@ -32,7 +35,7 @@ export class ClothingItemsController {
     @Req() req,
   ) {
     return successResponse(
-      await this.clothingItemsService.create(image, 5),
+      await this.clothingItemsService.create(image, +req.user['userId']),
       'Clothing item created successfully',
     );
   }
