@@ -4,17 +4,17 @@ import { ParseBoolean } from '../../config/decorator/ParseBoolean';
 
 export class Details {
   @ApiProperty({ required: false, type: 'string' })
-  @IsString()
+  @IsString({ message: 'Size must be a string' })
   size?: string;
 
   @ApiProperty({ required: false, type: 'string' })
-  @IsString()
+  @IsString({ message: 'Brand must be a string' })
   brand?: string;
 }
 
 export class ClothingItemSearchQueryDto {
   @ApiProperty({ required: false, type: 'string' })
-  @IsString()
+  @IsString({ message: 'Name must be a string' })
   name?: string;
 
   @ApiProperty({ required: false, type: Details })
@@ -26,7 +26,7 @@ export class FindAllClothingItemDto {
   search?: ClothingItemSearchQueryDto;
 
   @ApiProperty({ required: false, type: 'boolean' })
-  @IsBoolean()
+  @IsBoolean({ message: 'isFavorite must be a boolean' })
   @ParseBoolean()
   isFavorite?: boolean;
 }

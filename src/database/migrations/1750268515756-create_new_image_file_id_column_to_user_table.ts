@@ -10,7 +10,7 @@ export class CreateNewImageFileIdColumnToUserTable1750268515756
         name: 'image_file_id',
         type: 'varchar',
         length: '255',
-        isNullable: false,
+        isNullable: true,
       }),
     );
   }

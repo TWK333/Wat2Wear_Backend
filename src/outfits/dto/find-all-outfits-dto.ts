@@ -4,7 +4,7 @@ import { ParseBoolean } from '../../config/decorator/ParseBoolean';
 
 export class OutfitsSearchQueryDto {
   @ApiProperty({ required: false, type: 'boolean' })
-  @IsBoolean()
+  @IsBoolean({ message: 'isFavourite must be a boolean' })
   @ParseBoolean()
   isFavourite: boolean;
 }

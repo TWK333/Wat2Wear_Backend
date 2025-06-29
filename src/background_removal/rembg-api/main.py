@@ -1,13 +1,14 @@
 # main.py
+import os
 from fastapi import FastAPI, File, UploadFile
 from fastapi.responses import Response
-from fastapi.middleware.cors import CORSMiddleware
-from rembg import remove
+from rembg import remove, new_session
+
 
 app = FastAPI()
 
 
-session = new_session(model_name="isnet-general-use")
+session = new_session(model_name="u2netp")
 
 @app.post("/remove-bg")
 async def remove_bg(file: UploadFile = File(...)):
