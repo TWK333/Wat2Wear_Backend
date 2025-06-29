@@ -5,13 +5,17 @@ import {
   Body,
   Patch,
   Param,
-  Delete,
+  UseInterceptors,
+  UploadedFile,
+  Req,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ApiConsumes } from '@nestjs/swagger';
 import { successResponse } from '../helper/response';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { UpdateImageFilesValidationPipe } from '../pipes/update-image-files-validation.pipe';
 
 @Controller('users')
 export class UsersController {
@@ -42,13 +46,14 @@ export class UsersController {
     );
   }
 
-  // @Patch(':id')
-  // update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-  //   return this.usersService.update(+id, updateUserDto);
-  // }
-
-  // @Delete(':id')
-  // remove(@Param('id') id: string) {
-  //   return this.usersService.remove(+id);
-  // }
+  @Patch(':id')
+  @UseInterceptors(FileInterceptor('image'))
+  update(
+    @Req() req,
+    @UploadedFile(UpdateImageFilesValidationPipe)
+    image?: Express.Multer.File,
+    @Body() updateUserDto?: UpdateUserDto,
+  ) {
+    return this.usersService.update(+req.user['userId'], image, updateUserDto);
+  }
 }

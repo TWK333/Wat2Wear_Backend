@@ -7,13 +7,16 @@ import {
   UploadedFile,
   Delete,
   Patch,
+  UseGuards,
 } from '@nestjs/common';
 import { UploadService } from './upload.service';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { CreateImageFilesValidationPipe } from './pipes/create-image-files-validation.pipe';
-import { UpdateImageFilesValidationPipe } from './pipes/update-image-files-validation.pipe';
+import { CreateImageFilesValidationPipe } from '../pipes/create-image-files-validation.pipe';
+import { UpdateImageFilesValidationPipe } from '../pipes/update-image-files-validation.pipe';
 import { successResponse } from '../helper/response';
+import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
 @Controller('upload')
+@UseGuards(JWTAuthGuard)
 export class UploadController {
   constructor(private readonly uploadService: UploadService) {}
 

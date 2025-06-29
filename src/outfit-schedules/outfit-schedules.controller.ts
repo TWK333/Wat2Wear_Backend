@@ -6,12 +6,15 @@ import {
   Patch,
   Param,
   Delete,
+  UseGuards,
 } from '@nestjs/common';
 import { OutfitSchedulesService } from './outfit-schedules.service';
 import { CreateOutfitScheduleDto } from './dto/create-outfit-schedule.dto';
 import { UpdateOutfitScheduleDto } from './dto/update-outfit-schedule.dto';
+import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
 
 @Controller('outfit-schedules')
+@UseGuards(JWTAuthGuard)
 export class OutfitSchedulesController {
   constructor(
     private readonly outfitSchedulesService: OutfitSchedulesService,

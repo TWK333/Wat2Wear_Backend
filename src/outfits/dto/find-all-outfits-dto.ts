@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean } from 'class-validator';
+import { IsBoolean, IsOptional } from 'class-validator';
 import { ParseBoolean } from '../../config/decorator/ParseBoolean';
 
 export class OutfitsSearchQueryDto {
@@ -11,5 +11,6 @@ export class OutfitsSearchQueryDto {
 
 export class FindAllOutfitsDto {
   @ApiProperty({ required: false, type: OutfitsSearchQueryDto })
+  @IsOptional()
   search?: OutfitsSearchQueryDto;
 }

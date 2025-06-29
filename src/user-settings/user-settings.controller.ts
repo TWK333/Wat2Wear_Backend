@@ -1,17 +1,11 @@
-import {
-  Controller,
-  Get,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Req,
-} from '@nestjs/common';
+import { Controller, Get, Body, Patch, Req, UseGuards } from '@nestjs/common';
 import { UserSettingsService } from './user-settings.service';
 import { UpdateUserSettingDto } from './dto/update-user-setting.dto';
 import { successResponse } from '../helper/response';
+import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
 
 @Controller('user-settings')
+@UseGuards(JWTAuthGuard)
 export class UserSettingsController {
   constructor(private readonly userSettingsService: UserSettingsService) {}
 

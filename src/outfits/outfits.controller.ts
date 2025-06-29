@@ -10,6 +10,7 @@ import {
   Query,
   UploadedFile,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { OutfitsService } from './outfits.service';
 import { CreateOutfitDto } from './dto/create-outfit.dto';
@@ -17,8 +18,12 @@ import { UpdateOutfitDto } from './dto/update-outfit.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { successResponse } from '../helper/response';
 import { FindAllOutfitsDto } from './dto/find-all-outfits-dto';
+import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
+import { CreateImageFilesValidationPipe } from '../pipes/create-image-files-validation.pipe';
+import { UpdateImageFilesValidationPipe } from '../pipes/update-image-files-validation.pipe';
 
 @Controller('outfits')
+@UseGuards(JWTAuthGuard)
 export class OutfitsController {
   constructor(private readonly outfitsService: OutfitsService) {}
 
@@ -26,7 +31,7 @@ export class OutfitsController {
   @UseInterceptors(FileInterceptor('image'))
   async create(
     @Query() createOutfitDto: CreateOutfitDto,
-    @UploadedFile() image: Express.Multer.File,
+    @UploadedFile(CreateImageFilesValidationPipe) image: Express.Multer.File,
   ) {
     return successResponse(
       await this.outfitsService.create(createOutfitDto, image),
@@ -53,7 +58,7 @@ export class OutfitsController {
   @Patch(':id')
   async update(
     @Param('id') id: string,
-    @UploadedFile() image: Express.Multer.File,
+    @UploadedFile(UpdateImageFilesValidationPipe) image: Express.Multer.File,
     @Body() updateOutfitDto: UpdateOutfitDto,
   ) {
     return successResponse(
