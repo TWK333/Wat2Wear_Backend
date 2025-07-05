@@ -16,6 +16,8 @@ export default () => ({
   },
   Auth: {
     jwtSecret: process.env.JWT_SECRET,
-    jwtExpiration: process.env.JWT_EXPIRES_IN || '30d',
+    jwtExpiration: process.env.JWT_EXPIRES_IN || '1d',
+    jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
+    jwtRefreshExpiration: process.env.JWT_REFRESH_EXPIRES_IN || '30d',
   },
 });

@@ -102,4 +102,9 @@ export class UsersService {
 
     return await this.userRepository.update(user.id, updatedUserData);
   }
+
+  async updateRefreshToken(id: number, refreshToken: string) {
+    const user = await this.findOneOrFail(id);
+    return await this.userRepository.update(user.id, { refreshToken });
+  }
 }
