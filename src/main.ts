@@ -3,6 +3,7 @@ import { AppModule } from './app.module';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { UnprocessableEntityException, ValidationPipe } from '@nestjs/common';
 import { extractAllErrors } from './helper/validation';
+import { SuccessResponseInterceptor } from './interceptors/success-response.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -19,6 +20,8 @@ async function bootstrap() {
       },
     }),
   );
+
+  app.useGlobalInterceptors(new SuccessResponseInterceptor());
 
   await app.listen(process.env.PORT ?? 3000);
 }

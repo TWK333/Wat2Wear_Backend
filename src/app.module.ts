@@ -18,8 +18,8 @@ import { VisionModule } from './vision/vision.module';
 import { BackgroundRemovalModule } from './background_removal/background_removal.module';
 import { MailModule } from './mail/mail.module';
 import { APP_INTERCEPTOR } from '@nestjs/core';
-import { successResponse } from './interceptors/success-response.interceptor';
 import { MailerModule } from '@nestjs-modules/mailer';
+import { SuccessResponseInterceptor } from './interceptors/success-response.interceptor';
 
 @Module({
   imports: [
@@ -69,7 +69,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
   providers: [
     {
       provide: APP_INTERCEPTOR,
-      useClass: successResponse,
+      useClass: SuccessResponseInterceptor,
     },
     AppService,
   ],
