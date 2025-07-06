@@ -1,7 +1,7 @@
 import 'dotenv/config';
-import { CustomNamingStrategy } from 'src/database/naming-strategies/custom-naming-strategies';
 import { DataSourceOptions } from 'typeorm';
 import { SeederOptions } from 'typeorm-extension';
+import { CustomNamingStrategy } from '../database/naming-strategies/custom-naming-strategies';
 
 const databaseConfig: DataSourceOptions & SeederOptions = {
   type: process.env.DB_TYPE as any,

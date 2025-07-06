@@ -12,6 +12,12 @@ import { JwtService } from '@nestjs/jwt/dist/jwt.service';
 import { ConfigService } from '@nestjs/config/dist/config.service';
 import { User } from '../users/entities/user.entity';
 import { RegisterDto } from './dto/register.dto';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { handleErrorResponse } from '../helper/errorResponse';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { Token } from './enum/token.enum';
+import { MailService } from '../mail/mail.service';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -19,6 +25,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly mailService: MailService,
   ) {}
 
   async hashPassword(password: string) {
@@ -26,7 +33,7 @@ export class AuthService {
     return await bcrypt.hash(password, salt);
   }
 
-  async checkPassword(plainPassword: string, hashedPassword: string) {
+  async comparePassword(plainPassword: string, hashedPassword: string) {
     return await bcrypt.compare(plainPassword, hashedPassword);
   }
 
@@ -37,7 +44,7 @@ export class AuthService {
       throw new NotFoundException('User not found');
     }
 
-    const isPasswordMatch = await this.checkPassword(
+    const isPasswordMatch = await this.comparePassword(
       loginDto.password,
       user.password,
     );
@@ -56,16 +63,118 @@ export class AuthService {
       throw new NotFoundException('User not found or invalid credentials');
     }
 
-    const token = await this.generateJwtToken(user.id);
-    return { accessToken: token };
+    const accessToken = await this.generateToken(user.id, Token.JWT);
+    const refreshToken = await this.generateToken(user.id, Token.REFRESH);
+
+    // Save refresh token to user
+    await this.usersService.updateRefreshToken(user.id, refreshToken);
+
+    return {
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        imageUrl: user.imageUrl,
+      },
+    };
   }
 
-  private async generateJwtToken(userId: number) {
-    const payload = { sub: userId };
+  private async generateToken(userId: number, type: Token) {
+    let secret: string;
+    let expiration: string;
+    if (type === Token.JWT) {
+      secret = this.configService.get<string>('Auth.jwtSecret');
+      expiration = this.configService.get<string>('Auth.jwtExpiration');
+    } else if (type === Token.REFRESH) {
+      secret = this.configService.get<string>('Auth.jwtRefreshSecret');
+      expiration = this.configService.get<string>('Auth.jwtRefreshExpiration');
+    } else if (type === Token.RESET) {
+      secret = this.configService.get<string>('Auth.jwtResetSecret');
+      expiration = this.configService.get<string>('Auth.jwtResetExpiration');
+    } else {
+      throw new BadRequestException('Invalid token type');
+    }
+
+    const payload: any = { sub: userId };
+
+    // Add type to payload only if it's not 'jwt'
+    if (type !== Token.JWT) {
+      payload.type = type;
+    }
+
     return await this.jwtService.signAsync(payload, {
-      secret: this.configService.get<string>('Auth.jwtSecret'),
-      expiresIn: this.configService.get<string>('Auth.jwtExpiration'),
+      secret: secret,
+      expiresIn: expiration,
     });
+  }
+
+  private async validateToken(token: string, type: Token) {
+    try {
+      let secret: string;
+
+      if (type === Token.JWT) {
+        secret = this.configService.get<string>('Auth.jwtSecret');
+      } else if (type === Token.REFRESH) {
+        secret = this.configService.get<string>('Auth.jwtRefreshSecret');
+      } else if (type === Token.RESET) {
+        secret = this.configService.get<string>('Auth.jwtResetSecret');
+      } else {
+        throw new BadRequestException('Invalid token type');
+      }
+
+      const payload = await this.jwtService.verifyAsync(token, {
+        secret: secret,
+      });
+      return payload;
+    } catch (error) {
+      return handleErrorResponse(error);
+    }
+  }
+
+  async refreshToken(refreshTokenDto: RefreshTokenDto) {
+    const payload = await this.validateToken(
+      refreshTokenDto.refreshToken,
+      Token.REFRESH,
+    );
+
+    if (payload.type !== Token.REFRESH) {
+      throw new UnauthorizedException('Invalid token type');
+    }
+
+    const user = await this.usersService.findOneOrFail(payload.sub);
+
+    // Check if the refresh token matches the one stored and exists in the database
+    if (
+      !user.refreshToken ||
+      user.refreshToken !== refreshTokenDto.refreshToken
+    ) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const newAccessToken = await this.generateToken(user.id, Token.JWT);
+    const newRefreshToken = await this.generateToken(user.id, Token.REFRESH);
+
+    // Update refresh token in database
+    await this.usersService.updateRefreshToken(user.id, newRefreshToken);
+
+    return {
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        imageUrl: user.imageUrl,
+      },
+    };
+  }
+
+  async logout(userId: number) {
+    await this.usersService.updateRefreshToken(userId, null);
+
+    return null;
   }
 
   async register(registerDto: RegisterDto) {
@@ -85,11 +194,45 @@ export class AuthService {
       password: hashedPassword,
     });
 
-    const token = await this.generateJwtToken(user.id);
+    const accessToken = await this.generateToken(user.id, Token.JWT);
+    const refreshToken = await this.generateToken(user.id, Token.REFRESH);
+
+    // Save refresh token to user
+    await this.usersService.updateRefreshToken(user.id, refreshToken);
 
     return {
       ...user,
-      accessToken: token,
+      accessToken,
+      refreshToken,
     };
+  }
+
+  async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
+    const user = await this.usersService.findByEmailOrFail(
+      forgotPasswordDto.email,
+    );
+
+    const resetToken = await this.generateToken(user.id, Token.RESET);
+
+    const resetLink = `wat2wear://reset-password?token=${resetToken}`;
+
+    // Send email with reset token
+    return await this.mailService.createPasswordResetEmail({
+      email: user.email,
+      resetLink,
+    });
+  }
+
+  async resetPassword(resetPasswordDto: ResetPasswordDto, userId: number) {
+    if (resetPasswordDto.newPassword !== resetPasswordDto.newConfirmPassword) {
+      throw new BadRequestException('Passwords do not match');
+    }
+    const user = await this.usersService.findOneOrFail(userId);
+
+    const newPassword = {
+      password: resetPasswordDto.newPassword,
+    };
+
+    return await this.usersService.update(user.id, undefined, newPassword);
   }
 }

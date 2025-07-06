@@ -1,18 +1,13 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  UseGuards,
-  Req,
-} from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guard/local-auth.guard';
+import { JWTAuthGuard } from './guard/jwt-auth.guard';
 import { successResponse } from '../helper/response';
 import { RegisterDto } from './dto/register.dto';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { JWTResetAuthGuard } from './guard/jwt-reset-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -32,6 +27,40 @@ export class AuthController {
     return successResponse(
       await this.authService.register(registerDto),
       'Registration successful',
+    );
+  }
+
+  @Post('refresh')
+  async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
+    return successResponse(
+      await this.authService.refreshToken(refreshTokenDto),
+      'Token refreshed successfully',
+    );
+  }
+
+  @Post('forgot-password')
+  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    return successResponse(
+      await this.authService.forgotPassword(forgotPasswordDto),
+      'Password reset email sent',
+    );
+  }
+
+  @Post('reset-password')
+  @UseGuards(JWTResetAuthGuard)
+  async resetPassword(@Body() resetPasswordDto: ResetPasswordDto, @Req() req) {
+    return successResponse(
+      await this.authService.resetPassword(resetPasswordDto, req.user.userId),
+      'Password reset successfully',
+    );
+  }
+
+  @Post('logout')
+  @UseGuards(JWTAuthGuard)
+  async logout(@Req() req) {
+    return successResponse(
+      await this.authService.logout(req.user.userId),
+      'Logout successful',
     );
   }
 }

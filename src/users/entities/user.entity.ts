@@ -39,6 +39,10 @@ export class User {
   @Column({ type: 'varchar', length: 255, nullable: true })
   imageFileId: string;
 
+  @Exclude()
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  refreshToken: string;
+
   @Column({ type: 'jsonb', nullable: true })
   details?: object;
 

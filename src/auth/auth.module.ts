@@ -7,6 +7,7 @@ import { UsersModule } from '../users/users.module';
 import { PassportModule } from '@nestjs/passport';
 import { LocalStrategy } from './strategy/local.strategy';
 import { JwtStrategy } from './strategy/jwt.strategy';
+import { MailModule } from '../mail/mail.module';
 
 @Module({
   imports: [
@@ -21,6 +22,8 @@ import { JwtStrategy } from './strategy/jwt.strategy';
       }),
     }),
     UsersModule,
+    MailModule,
+    ConfigModule,
     PassportModule,
   ],
   controllers: [AuthController],
