@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -18,6 +19,10 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { Token } from './enum/token.enum';
 import { MailService } from '../mail/mail.service';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { GoogleLoginDto } from './dto/google-login.dto';
+import { OAuth2Client } from 'google-auth-library';
+import { UploadService } from '../upload/upload.service';
+import { downloadImageAsBuffer } from '../helper/downloadImageAsBuffer';
 
 @Injectable()
 export class AuthService {
@@ -26,6 +31,9 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly mailService: MailService,
+    @Inject('GOOGLE_OAUTH_CLIENT')
+    private readonly oauthClient: OAuth2Client,
+    private readonly uploadService: UploadService,
   ) {}
 
   async hashPassword(password: string) {
@@ -234,5 +242,50 @@ export class AuthService {
     };
 
     return await this.usersService.update(user.id, undefined, newPassword);
+  }
+
+  async googleLogin(googleLoginDto: GoogleLoginDto) {
+    const ticket = await this.oauthClient.verifyIdToken({
+      idToken: googleLoginDto.googleId,
+      audience: this.configService.get<string>('Google.clientId'),
+    });
+
+    const payload = ticket.getPayload();
+
+    if (!payload) {
+      throw new UnauthorizedException('Invalid Google ID token');
+    }
+
+    let user = await this.usersService.findByEmail(payload.email);
+
+    // If user does not exist, create a new one
+    if (!user) {
+      // Convert the Profile Image Url to Buffer first
+      const image = await downloadImageAsBuffer(payload);
+
+      // Upload the Image into the Storage
+      const uploadedImage = await this.uploadService.uploadImage(
+        [image],
+        User.path_name,
+      );
+
+      user = await this.usersService.create({
+        email: payload.email,
+        name: payload.name,
+        imageUrl: uploadedImage.imageUrl,
+        imageFileId: uploadedImage.imageFileId,
+      });
+    }
+
+    const accessToken = await this.generateToken(user.id, Token.JWT);
+    const refreshToken = await this.generateToken(user.id, Token.REFRESH);
+
+    await this.usersService.updateRefreshToken(user.id, refreshToken);
+
+    return {
+      ...user,
+      accessToken,
+      refreshToken,
+    };
   }
 }

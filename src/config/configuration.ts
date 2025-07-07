@@ -25,6 +25,11 @@ export default () => ({
     jwtResetSecret: process.env.JWT_RESET_SECRET,
     jwtResetExpiration: process.env.JWT_RESET_EXPIRES_IN || '15m',
   },
+  Google: {
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackUrl: process.env.GOOGLE_CALLBACK_URL,
+  },
   Mail: {
     host: process.env.MAIL_HOST,
     port: parseInt(process.env.MAIL_PORT, 10) || 587,
