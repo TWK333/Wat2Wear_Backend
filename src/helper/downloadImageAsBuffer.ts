@@ -2,9 +2,10 @@ import axios from 'axios';
 import streamifier from 'streamifier';
 
 export async function downloadImageAsBuffer(
-  payload: any,
+  pictureUrl: string,
+  name: string,
 ): Promise<Express.Multer.File> {
-  const response = await axios.get(payload.picture, {
+  const response = await axios.get(pictureUrl, {
     responseType: 'arraybuffer',
   });
 
@@ -13,7 +14,7 @@ export async function downloadImageAsBuffer(
   // Mock a Multer-like file object
   return {
     fieldname: 'file',
-    originalname: `google-profile-${payload.name}.jpg`,
+    originalname: `google-profile-${name}.jpg`,
     encoding: '7bit',
     mimetype: response.headers['content-type'],
     size: buffer.length,

@@ -4,6 +4,8 @@ export default () => ({
   node_env: process.env.NODE_ENV || 'production',
   port: parseInt(process.env.PORT, 10) || 3000,
   appUrl: process.env.APP_URL,
+  pythonServiceUrl: process.env.PYTHON_MICRO_SERVICE_URL,
+  appDeepLink: process.env.APP_DEEP_LINK,
   OpenMeteo: {
     apiUrl: 'https://api.open-meteo.com/v1/forecast',
   },
@@ -29,6 +31,11 @@ export default () => ({
     clientId: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     callbackUrl: process.env.GOOGLE_CALLBACK_URL,
+  },
+  Facebook: {
+    appId: process.env.FACEBOOK_APP_ID,
+    appSecret: process.env.FACEBOOK_APP_SECRET,
+    callbackUrl: process.env.FACEBOOK_CALLBACK_URL,
   },
   Mail: {
     host: process.env.MAIL_HOST,

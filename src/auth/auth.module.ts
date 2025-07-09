@@ -9,6 +9,8 @@ import { LocalStrategy } from './strategy/local.strategy';
 import { JwtStrategy } from './strategy/jwt.strategy';
 import { MailModule } from '../mail/mail.module';
 import { OAuth2Client } from 'google-auth-library';
+import { UploadModule } from '../upload/upload.module';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { OAuth2Client } from 'google-auth-library';
     MailModule,
     ConfigModule,
     PassportModule,
+    UploadModule,
+    HttpModule,
   ],
   controllers: [AuthController],
   providers: [

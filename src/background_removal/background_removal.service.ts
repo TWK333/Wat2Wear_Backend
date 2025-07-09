@@ -3,13 +3,20 @@ import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import FormData from 'form-data';
 import { handleErrorResponse } from '../helper/errorResponse';
+import { ConfigService } from '@nestjs/config';
 // import * as fs from 'fs';
 
 @Injectable()
 export class BackgroundRemovalService {
-  private readonly pythonServiceUrl = 'http://localhost:5000/remove-bg';
+  private removeBgUrl: string; // Endpoint for background removal
 
-  constructor(private readonly httpService: HttpService) {}
+  constructor(
+    private readonly httpService: HttpService,
+    private readonly configService: ConfigService,
+  ) {
+    this.removeBgUrl =
+      this.configService.get('pythonServiceUrl') + '/remove-bg';
+  }
 
   async removeImageBackground(files: Express.Multer.File[]) {
     try {
@@ -21,8 +28,9 @@ export class BackgroundRemovalService {
             contentType: file.mimetype, // OPTIONAL: This is because FastAPI can usually detect image types from the buffer data itself
           });
 
+          // This is to extract the data that is returned from the Python service
           const response = await firstValueFrom(
-            this.httpService.post(this.pythonServiceUrl, form, {
+            this.httpService.post(this.removeBgUrl, form, {
               headers: form.getHeaders(), // This sets the correct Content-Type header for multipart/form-data
               responseType: 'arraybuffer', // Axios treats response as text/JSON, so that need to specify response type for Buffer
             }),
