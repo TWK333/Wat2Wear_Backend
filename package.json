@@ -21,6 +21,7 @@
     "typeorm:ds": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli -d src/database/data-source.ts",
     "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli",
     "seeds": "ts-node -r tsconfig-paths/register ./node_modules/typeorm-extension/dist/cli -d src/database/data-source.ts seed",
+    "seed:run": "ts-node -r tsconfig-paths/register src/database/run-seeders.ts",
     "migration:create": "npm run typeorm -- migration:create",
     "migration:generate": "npm run typeorm:ds -- migration:generate src/database/migrations/.",
     "migration:run": "npm run typeorm:ds -- migration:run",
