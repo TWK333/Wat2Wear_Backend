@@ -8,6 +8,8 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JWTResetAuthGuard } from './guard/jwt-reset-auth.guard';
+import { GoogleLoginDto } from './dto/google-login.dto';
+import { FacebookLoginDto } from './dto/facebook-login.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -61,6 +63,22 @@ export class AuthController {
     return successResponse(
       await this.authService.logout(req.user.userId),
       'Logout successful',
+    );
+  }
+
+  @Post('google/login')
+  async googleLogin(@Body() googleLoginDto: GoogleLoginDto) {
+    return successResponse(
+      await this.authService.googleLogin(googleLoginDto),
+      'Google login successful',
+    );
+  }
+
+  @Post('facebook/login')
+  async facebookLogin(@Body() facebookLoginDto: FacebookLoginDto) {
+    return successResponse(
+      await this.authService.facebookLogin(facebookLoginDto),
+      'Facebook login successful',
     );
   }
 }

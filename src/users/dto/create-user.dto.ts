@@ -10,11 +10,19 @@ export class CreateUserDto {
   @IsEmail({}, { message: 'Email must be a valid email address' })
   email: string;
 
-  @ApiProperty({ required: true, type: 'string' })
+  @ApiProperty({ required: false, type: 'string' })
   @IsString({ message: 'Password must be a string' })
-  password: string;
+  password?: string;
 
-  @ApiProperty({ required: true, type: 'string' })
+  @ApiProperty({ required: false, type: 'string' })
   @IsString({ message: 'Confirm Password must be a string' })
-  confirmPassword: string;
+  confirmPassword?: string;
+
+  @ApiProperty({ required: false, type: 'string' })
+  @IsString({ message: 'Image URL must be a string' })
+  imageUrl?: string;
+
+  @ApiProperty({ required: false, type: 'string' })
+  @IsString({ message: 'Image File ID must be a string' })
+  imageFileId?: string;
 }
