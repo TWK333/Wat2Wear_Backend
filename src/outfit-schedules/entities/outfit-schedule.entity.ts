@@ -18,7 +18,7 @@ export class OutfitSchedule {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
 
-  @Column({ type: 'timestamp', nullable: false })
+  @Column({ type: 'date', nullable: false })
   scheduleDate: Date;
 
   @CreateDateColumn({ type: 'timestamp' })

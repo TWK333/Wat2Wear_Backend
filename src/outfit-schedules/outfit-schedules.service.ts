@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateOutfitScheduleDto } from './dto/create-outfit-schedule.dto';
 import { OutfitSchedule } from './entities/outfit-schedule.entity';
-import { Equal, Repository } from 'typeorm';
+import { Equal, MoreThanOrEqual, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
@@ -34,7 +34,10 @@ export class OutfitSchedulesService {
   }
 
   findAll() {
-    return this.outfitScheduleRepository.find();
+    return this.outfitScheduleRepository.find({
+      relations: ['outfit', 'outfit.clothingItems'],
+      order: { scheduleDate: 'ASC' },
+    });
   }
 
   findOne(id: number) {
@@ -52,9 +55,15 @@ export class OutfitSchedulesService {
   }
 
   findByUserId(userId: number) {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0); // Set time to the start of the day
     return this.outfitScheduleRepository.find({
-      where: { user: { id: Equal(userId) } },
+      where: {
+        user: { id: Equal(userId) },
+        scheduleDate: MoreThanOrEqual(today),
+      },
       relations: ['outfit', 'outfit.clothingItems'],
+      order: { scheduleDate: 'ASC' },
     });
   }
 
@@ -71,7 +80,7 @@ export class OutfitSchedulesService {
   findByUserIdAndDate(userId: number, date: Date) {
     return this.outfitScheduleRepository.findOne({
       where: { user: { id: Equal(userId) }, scheduleDate: Equal(date) },
-      relations: ['outfit'],
+      relations: ['outfit', 'outfit.clothingItems'],
     });
   }
 
