@@ -1,6 +1,6 @@
 # Wat2Wear Backend API
 
-<p align="center">
+<p align="center" style="padding: 30px 0;">
   <img src="https://res.cloudinary.com/dfeci0jwr/image/upload/Wat2Wear_Logo_c1gzmu.png" width="120" height="66" alt="Wat2Wear Logo" />
 </p>
 
