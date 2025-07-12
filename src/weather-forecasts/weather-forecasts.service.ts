@@ -5,6 +5,9 @@ import { mapWeatherCodeToCondition } from './helper/map-weather-code-to-conditio
 import { WeatherEnum } from './enums/weather.enum';
 import { handleErrorResponse } from '../helper/errorResponse';
 import { convertDateToDayMonth } from '../helper/convertDateToDayMonth';
+import { GetWeatherForecastsQueryDto } from './dto/get-weather-forecasts-query-dto';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/enums/notificationType.enum';
 
 interface WeatherData {
   date: string;
@@ -14,10 +17,16 @@ interface WeatherData {
 }
 @Injectable()
 export class WeatherForecastsService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
-  async getDailyWeatherForecasts(query) {
-    const url = this.configService.get('OpenMeteo.apiUrl');
+  async getDailyWeatherForecasts(
+    userId: number,
+    query: GetWeatherForecastsQueryDto,
+  ) {
+    const url = this.configService.get<string>('OpenMeteo.apiUrl');
     const params = {
       latitude: query.latitude,
       longitude: query.longitude,
@@ -52,6 +61,24 @@ export class WeatherForecastsService {
       });
     }
 
+    await this.createWeatherNotification(userId, weatherData[0]);
     return weatherData;
+  }
+
+  private async createWeatherNotification(
+    userId: number,
+    weatherData: WeatherData,
+  ) {
+    const notificationContent = {
+      type: NotificationType.WEATHER_ALERTS,
+      sentAt: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2 hours later
+    };
+
+    return await this.notificationsService.sendNotification(
+      userId,
+      notificationContent,
+      true,
+      weatherData.condition as WeatherEnum,
+    );
   }
 }

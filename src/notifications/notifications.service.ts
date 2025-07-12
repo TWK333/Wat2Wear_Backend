@@ -11,6 +11,7 @@ import getNotificationContent from './helper/getNotificationContent';
 import { ConfigService } from '@nestjs/config';
 import { SendNotificationDto } from './dto/send-notification.dto';
 import { handleErrorResponse } from '../helper/errorResponse';
+import { WeatherEnum } from '../weather-forecasts/enums/weather.enum';
 
 @Injectable()
 export class NotificationsService {
@@ -42,24 +43,29 @@ export class NotificationsService {
     userId: number,
     sendNotificationDto: SendNotificationDto,
     sendAll?: boolean,
+    weatherCondition?: WeatherEnum,
   ) {
     try {
       // Get the notification title and message based on the type
       const { title, message } = await getNotificationContent(
         sendNotificationDto.type,
+        weatherCondition,
       );
 
       if (!title || !message) {
         throw new NotFoundException('Notification content not found');
       }
-
-      const oneSignalNotification: OneSignalNotification = {
+      // OneSignalNotification
+      const oneSignalNotification: any = {
         contents: { en: message }, // Set the message content
         headings: { en: title }, // Set the title
         included_segments: sendAll ? ['All'] : [], // Include all segments if sendAll is true
         app_id: this.appId, // Set the OneSignal app ID
+        // Deprecated: use include_aliases instead, but this is still working
         // include_external_user_ids: sendAll ? undefined : [userId.toString()], // Use userId as external_id if sendAll is false
-        include_aliases: { external_id: [userId.toString()] }, // Use userId as external_id if sendAll is false
+        include_aliases: sendAll
+          ? undefined
+          : { external_id: [userId.toString()] },
         send_after: sendNotificationDto.sentAt
           ? sendNotificationDto.sentAt.toISOString() // Schedule the notification if sentAt is provided
           : undefined,
