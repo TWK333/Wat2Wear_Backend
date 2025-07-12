@@ -1,98 +1,341 @@
+# Wat2Wear Backend API
+
 <p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
+  <img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" />
 </p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
+<p align="center">
+  <strong>Wat2Wear</strong> - A smart wardrobe organizer mobile application that helps users to manage and schedule their clothing items and outfit based on weather conditions and personal style preferences.
 </p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
-## Description
+## 🚀 Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **User Authentication & Authorization** - JWT-based authentication with Google/Facebook OAuth
+- **Weather Integration** - Real-time weather data integration for outfit recommendations
+- **Image Processing** - Background removal and image analysis using Google Vision API
+- **Push Notifications** - OneSignal integration for outfit reminders
+- **File Upload** - Cloudinary integration for image storage
+- **Email Notifications** - Password reset and account notifications
+- **Database Management** - PostgreSQL with TypeORM and migrations
+- **API Documentation** - Swagger/OpenAPI documentation
 
-## Project setup
+## 🛠️ Tech Stack
 
-```bash
-$ npm install
-```
+- **Framework**: NestJS (Node.js)
+- **Database**: PostgreSQL with TypeORM
+- **Authentication**: JWT, Passport.js, OAuth (Google/Facebook)
+- **File Storage**: Cloudinary
+- **Image Processing**: Google Vision API, Background Removal Service
+- **Notifications**: OneSignal
+- **Email**: Nodemailer
+- **Weather API**: Open-Meteo
+- **Documentation**: Swagger/OpenAPI
 
-## Compile and run the project
+## 📋 Prerequisites
 
-```bash
-# development
-$ npm run start
+- Node.js (v18 or higher)
+- PostgreSQL (v15 or higher)
+- Python 3.8+ (for background removal service)
+- npm or yarn
 
-# watch mode
-$ npm run start:dev
+## 🚀 Quick Start
 
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 1. Clone the Repository
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+git clone <repository-url>
+cd wat2-wear_backend
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 2. Install Dependencies
 
-## Resources
+```bash
+npm install
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+### 3. Environment Setup
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Copy the environment example file and configure your variables:
 
-## Support
+```bash
+cp env.example .env
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Update the `.env` file with your configuration:
 
-## Stay in touch
+```env
+# Application Configuration
+NODE_ENV=development
+PORT=3000
+APP_URL=http://localhost:3000
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+# Database Configuration
+DB_TYPE=postgres
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASS=your-password
+DB_NAME=wat2wear_db
+DB_URL=postgresql://postgres:your-password@localhost:5432/wat2wear_db
 
-## License
+# Authentication
+JWT_SECRET=your-jwt-secret-key
+JWT_EXPIRES_IN=1d
+JWT_REFRESH_SECRET=your-jwt-refresh-secret-key
+JWT_REFRESH_EXPIRES_IN=30d
+JWT_RESET_SECRET=your-jwt-reset-secret-key
+JWT_RESET_EXPIRES_IN=15m
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+# Email Configuration
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USER=your-email@gmail.com
+MAIL_PASS=your-app-password
+MAIL_FROM=your-email@gmail.com
+
+# Cloudinary Configuration
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+
+# Google OAuth
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+GOOGLE_CALLBACK_URL=http://localhost:3000/api/v1/auth/google/callback
+
+# Facebook OAuth
+FACEBOOK_APP_ID=your-facebook-app-id
+FACEBOOK_APP_SECRET=your-facebook-app-secret
+FACEBOOK_CALLBACK_URL=http://localhost:3000/api/v1/auth/facebook/callback
+
+# OneSignal Configuration
+ONESIGNAL_APP_ID=your-onesignal-app-id
+ONESIGNAL_API_KEY=your-onesignal-api-key
+
+# External Services
+PYTHON_MICRO_SERVICE_URL=http://localhost:5000
+APP_DEEP_LINK=wat2wear://
+```
+
+### 4. Database Setup
+
+Create the database and run migrations:
+
+```bash
+# Create database (if not exists)
+createdb wat2wear_db
+
+# Run migrations
+npm run migration:run
+
+# Seed the database (optional)
+npm run seed:run
+```
+
+### 5. Start the Application
+
+```bash
+# Development mode
+npm run start:dev
+
+# Production mode
+npm run start:prod
+```
+
+The API will be available at `http://localhost:3000`
+
+## 📚 API Documentation
+
+Once the application is running, you can access the Swagger documentation at:
+
+```
+http://localhost:3000/api/docs
+```
+
+## 🗄️ Database Schema
+
+The application includes the following main entities:
+
+- **Users** - User accounts and profiles
+- **User Settings** - User preferences and notification settings
+- **Clothing Items** - Individual clothing pieces
+- **Outfits** - Complete outfit combinations
+- **Outfit Schedules** - Scheduled outfit recommendations
+- **Notifications** - Push notification records
+
+## 🔧 Available Scripts
+
+```bash
+# Development
+npm run start:dev          # Start in development mode
+npm run start:debug        # Start in debug mode
+
+# Production
+npm run start:prod         # Start in production mode
+npm run build              # Build the application
+
+# Database
+npm run migration:run      # Run database migrations
+npm run migration:revert   # Revert last migration
+npm run migration:generate # Generate new migration
+npm run seed:run           # Run database seeders
+
+# Testing
+npm run test               # Run unit tests
+npm run test:e2e           # Run end-to-end tests
+npm run test:cov           # Run tests with coverage
+
+# Code Quality
+npm run lint               # Run ESLint
+npm run format             # Format code with Prettier
+```
+
+## 🏗️ Project Structure
+
+```
+src/
+├── auth/                 # Authentication & authorization
+├── users/                # User management
+├── outfits/              # Outfit management
+├── clothing-items/       # Clothing item management
+├── outfit-schedules/     # Outfit scheduling
+├── notifications/        # Push notifications
+├── weather-forecasts/    # Weather integration
+├── vision/               # Image analysis
+├── background_removal/   # Background removal service
+├── upload/               # File upload handling
+├── mail/                 # Email services
+├── user-settings/        # User preferences
+├── enums/                # Application enums
+├── config/               # Configuration files
+├── database/             # Database setup & migrations
+├── helper/               # Utility functions
+├── interceptors/         # Request/response interceptors
+└── pipes/                # Validation pipes
+```
+
+## 🔐 Authentication
+
+The API supports multiple authentication methods:
+
+- **Local Authentication** - Email/password login
+- **Google OAuth** - Google account integration
+- **Facebook OAuth** - Facebook account integration
+- **JWT Tokens** - Access and refresh tokens
+- **Password Reset** - Email-based password recovery
+
+## 📱 API Endpoints
+
+### Authentication
+
+- `POST /auth/register` - User registration
+- `POST /auth/login` - User login
+- `POST /auth/google` - Google OAuth login
+- `POST /auth/facebook` - Facebook OAuth login
+- `POST /auth/refresh` - Refresh access token
+- `POST /auth/forgot-password` - Request password reset
+- `POST /auth/reset-password` - Reset password
+
+### Users
+
+- `GET /users` - Get all users
+- `GET /users/:id` - Get user by ID
+- `PATCH /users/:id` - Update user profile
+- `DELETE /users/delete-account` - Delete user account
+
+### Outfits
+
+- `GET /outfits` - Get user outfits
+- `POST /outfits` - Create new outfit
+- `PATCH /outfits/:id` - Update outfit
+- `DELETE /outfits/:id` - Delete outfit
+
+### Clothing Items
+
+- `GET /clothing-items` - Get clothing items
+- `POST /clothing-items` - Add clothing item
+- `PATCH /clothing-items/:id` - Update clothing item
+- `DELETE /clothing-items/:id` - Delete clothing item
+
+### Weather & Recommendations
+
+- `GET /weather-forecasts` - Get weather data
+- `POST /vision/detect` - Analyze clothing images
+- `POST /background-removal` - Remove image backgrounds
+
+## 🚀 Deployment
+
+### Environment Variables
+
+Make sure to set all required environment variables in your production environment:
+
+- Database credentials
+- JWT secrets
+- OAuth credentials
+- API keys for external services
+- Email configuration
+- Cloudinary credentials
+
+### Docker Deployment
+
+```bash
+# Build the Docker image
+docker build -t wat2wear-backend .
+
+# Run the container
+docker run -p 3000:3000 wat2wear-backend
+```
+
+### Production Considerations
+
+1. **Security**: Use strong JWT secrets and enable HTTPS
+2. **Database**: Use a managed PostgreSQL service
+3. **File Storage**: Configure Cloudinary for production
+4. **Monitoring**: Set up logging and monitoring
+5. **CORS**: Configure allowed origins for production domains
+
+## 🧪 Testing
+
+```bash
+# Run unit tests
+npm run test
+
+# Run e2e tests
+npm run test:e2e
+
+# Run tests with coverage
+npm run test:cov
+```
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
+
+For support and questions:
+
+- Create an issue in the repository
+- Contact the development team
+- Check the API documentation at `/api/docs`
+
+## 🔗 Related Projects
+
+- **Frontend**: [Wat2Wear Frontend](link-to-frontend)
+- **Mobile App**: [Wat2Wear Mobile](link-to-mobile)
+- **Background Removal Service**: Python microservice for image processing
+
+---
+
+<p align="center">
+  Built with ❤️ using <a href="https://nestjs.com">NestJS</a>
+</p>

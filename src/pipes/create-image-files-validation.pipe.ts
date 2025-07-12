@@ -8,16 +8,6 @@ import {
 @Injectable()
 export class CreateImageFilesValidationPipe implements PipeTransform {
   transform(value: any, metadata: ArgumentMetadata) {
-    // Sample value object:
-    // value {
-    //     fieldname: 'image',
-    //     originalname: 'SampleVideo_1280x720_2mb.mp4',
-    //     encoding: '7bit',
-    //     mimetype: 'video/mp4',
-    //     buffer: <Buffer 00 00 00 20 66 74 79 70 69 73 6f 6d 00 00 02 00 69 73 6f 6d 69 73 6f 32 61 76 63 31 6d 70 34 31 00 00 00 08 66 72 65 65 00 20 07 01 6d 64 61 74 01 02 ... 2107792 more bytes>,
-    //     size: 2107842
-    // }
-
     const imageArray = Object.entries(value).map(([k, v]) => {
       const { fieldname, ...rest }: any = v;
       return {
@@ -85,3 +75,13 @@ export class CreateImageFilesValidationPipe implements PipeTransform {
     return value;
   }
 }
+
+// Sample value object:
+// value {
+//     fieldname: 'image',
+//     originalname: 'SampleVideo_1280x720_2mb.mp4',
+//     encoding: '7bit',
+//     mimetype: 'video/mp4',
+//     buffer: <Buffer 00 00 00 20 66 74 79 70 69 73 6f 6d 00 00 02 00 69 73 6f 6d 69 73 6f 32 61 76 63 31 6d 70 34 31 00 00 00 08 66 72 65 65 00 20 07 01 6d 64 61 74 01 02 ... 2107792 more bytes>,
+//     size: 2107842
+// }
