@@ -18,17 +18,8 @@ export class OutfitSchedule {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
 
-  @Column({ length: 255, nullable: false })
-  type: string;
-
-  @Column({ length: 255, nullable: false })
-  message: string;
-
-  @Column({ type: 'date', nullable: true })
-  setAt: Date;
-
-  @Column({ type: 'boolean', default: false })
-  isRead: boolean;
+  @Column({ type: 'date', nullable: false })
+  scheduleDate: Date;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

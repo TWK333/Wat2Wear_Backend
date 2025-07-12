@@ -14,12 +14,15 @@ import configuration from './config/configuration';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { UploadModule } from './upload/upload.module';
 import databaseConfig from './config/database.config';
+import productionDatabaseConfig from './config/production-database.config';
 import { VisionModule } from './vision/vision.module';
 import { BackgroundRemovalModule } from './background_removal/background_removal.module';
 import { MailModule } from './mail/mail.module';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { SuccessResponseInterceptor } from './interceptors/success-response.interceptor';
+import { ScheduleModule } from '@nestjs/schedule';
+import { EnumsModule } from './enums/enums.module';
 
 @Module({
   imports: [
@@ -27,13 +30,22 @@ import { SuccessResponseInterceptor } from './interceptors/success-response.inte
       isGlobal: true, // This makes the config available globally
       load: [configuration],
     }),
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (): TypeOrmModuleOptions => ({
-        ...databaseConfig,
-        synchronize: false,
-        autoLoadEntities: true,
-      }),
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService): TypeOrmModuleOptions => {
+        const isProduction = configService.get('node_env') === 'production';
+        const baseConfig = isProduction
+          ? productionDatabaseConfig
+          : databaseConfig;
+
+        return {
+          ...baseConfig,
+          synchronize: false,
+          autoLoadEntities: true,
+        };
+      },
     }),
     MailerModule.forRootAsync({
       imports: [ConfigModule],
@@ -64,6 +76,7 @@ import { SuccessResponseInterceptor } from './interceptors/success-response.inte
     VisionModule,
     BackgroundRemovalModule,
     MailModule,
+    EnumsModule,
   ],
   controllers: [AppController],
   providers: [

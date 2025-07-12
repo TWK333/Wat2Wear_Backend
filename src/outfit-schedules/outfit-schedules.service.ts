@@ -1,26 +1,144 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateOutfitScheduleDto } from './dto/create-outfit-schedule.dto';
-import { UpdateOutfitScheduleDto } from './dto/update-outfit-schedule.dto';
+import { OutfitSchedule } from './entities/outfit-schedule.entity';
+import { Equal, MoreThanOrEqual, Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { NotificationType } from '../notifications/enums/notificationType.enum';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class OutfitSchedulesService {
-  create(createOutfitScheduleDto: CreateOutfitScheduleDto) {
-    return 'This action adds a new outfitSchedule';
+  constructor(
+    @InjectRepository(OutfitSchedule)
+    private readonly outfitScheduleRepository: Repository<OutfitSchedule>,
+    private readonly notificationService: NotificationsService,
+  ) {}
+
+  async create(
+    userId: number,
+    outfitId: number,
+    createOutfitScheduleDto: CreateOutfitScheduleDto,
+  ) {
+    // Check if the date is already scheduled an outfit
+    const existingSchedule = await this.findByUserIdAndDate(
+      userId,
+      createOutfitScheduleDto.scheduleDate,
+    );
+
+    if (existingSchedule) {
+      throw new BadRequestException(`OutfitSchedule is already exists`);
+    }
+
+    return await this.outfitScheduleRepository.manager.transaction(
+      async (entityManager) => {
+        const outfitSchedule = entityManager.create(OutfitSchedule, {
+          ...createOutfitScheduleDto,
+          outfit: { id: outfitId },
+          user: { id: userId },
+        });
+        await entityManager.save(outfitSchedule);
+
+        const notification = {
+          scheduleId: outfitSchedule.id,
+          type: NotificationType.OUTFIT_REMINDER,
+          sentAt: createOutfitScheduleDto.scheduleDate,
+        };
+
+        return await this.notificationService.sendNotification(
+          userId,
+          notification,
+        );
+      },
+    );
   }
 
   findAll() {
-    return `This action returns all outfitSchedules`;
+    return this.outfitScheduleRepository.find({
+      relations: ['outfit', 'outfit.clothingItems'],
+      order: { scheduleDate: 'ASC' },
+    });
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} outfitSchedule`;
+    return this.outfitScheduleRepository.findOne({
+      where: { id: Equal(id) },
+    });
   }
 
-  update(id: number, updateOutfitScheduleDto: UpdateOutfitScheduleDto) {
-    return `This action updates a #${id} outfitSchedule`;
+  async findOneOrFail(id: number) {
+    return this.findOne(id).then((result) => {
+      if (!result) {
+        throw new NotFoundException(`OutfitSchedule with id ${id} not found`);
+      }
+      return result;
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} outfitSchedule`;
+  findByUserId(userId: number) {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0); // Set time to the start of the day
+    return this.outfitScheduleRepository.find({
+      where: {
+        user: { id: Equal(userId) },
+        scheduleDate: MoreThanOrEqual(today),
+      },
+      relations: ['outfit', 'outfit.clothingItems'],
+      order: { scheduleDate: 'ASC' },
+    });
+  }
+
+  async findByUserIdOrFail(userId: number) {
+    return this.findByUserId(userId).then((result) => {
+      if (!result || result.length === 0) {
+        throw new NotFoundException(
+          `OutfitSchedule with userId ${userId} not found`,
+        );
+      }
+      return result;
+    });
+  }
+
+  findByUserIdAndDate(userId: number, date: Date) {
+    return this.outfitScheduleRepository.findOne({
+      where: { user: { id: Equal(userId) }, scheduleDate: Equal(date) },
+      relations: ['outfit', 'outfit.clothingItems'],
+    });
+  }
+
+  async findByUserIdAndDateOrFail(userId: number, date: Date) {
+    return this.findByUserIdAndDate(userId, date).then((result) => {
+      if (!result) {
+        throw new NotFoundException(
+          `OutfitSchedule with the user and date not found`,
+        );
+      }
+      return result;
+    });
+  }
+
+  async update(id: number, outfitId: number) {
+    const outfitScheduled = await this.findOneOrFail(id);
+    return await this.outfitScheduleRepository.update(outfitScheduled.id, {
+      outfit: { id: outfitId },
+    });
+  }
+
+  async remove(id: number) {
+    return await this.outfitScheduleRepository.manager.transaction(
+      async (entityManager) => {
+        const outfitScheduled = await this.findOneOrFail(id);
+
+        await this.notificationService.cancelNotification(outfitScheduled.id);
+
+        return await entityManager.softDelete(
+          OutfitSchedule,
+          outfitScheduled.id,
+        );
+      },
+    );
   }
 }

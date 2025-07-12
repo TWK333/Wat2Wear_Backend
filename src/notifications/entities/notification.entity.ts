@@ -11,22 +11,33 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { NotificationType } from '../enums/notificationType.enum';
 @Entity({ name: 'notifications' })
 export class Notification {
   @PrimaryGeneratedColumn({ type: 'bigint', unsigned: true })
   id: number;
 
-  @Column({ length: 255, nullable: false })
-  type: string;
+  @Column({
+    type: 'enum',
+    enum: NotificationType,
+    default: NotificationType.GENERAL,
+  })
+  type: NotificationType;
 
-  @Column({ length: 255, nullable: false })
+  @Column({ type: 'varchar', length: 255, nullable: false })
+  title: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: false })
   message: string;
-
-  @Column({ type: 'date', nullable: true })
-  setAt: Date;
 
   @Column({ type: 'boolean', default: false })
   isRead: boolean;
+
+  @Column({ type: 'varchar', length: 255, nullable: false })
+  onesignalId: string;
+
+  @Column({ type: 'timestamp', nullable: false })
+  sentAt: Date;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

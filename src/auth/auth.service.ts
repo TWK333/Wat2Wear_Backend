@@ -16,7 +16,7 @@ import { RegisterDto } from './dto/register.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { handleErrorResponse } from '../helper/errorResponse';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
-import { Token } from './enum/token.enum';
+import { Token } from './enums/token.enum';
 import { MailService } from '../mail/mail.service';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { GoogleLoginDto } from './dto/google-login.dto';

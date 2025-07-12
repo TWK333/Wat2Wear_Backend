@@ -8,6 +8,8 @@ import {
   UseInterceptors,
   UploadedFile,
   Req,
+  Delete,
+  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -16,6 +18,7 @@ import { ApiConsumes } from '@nestjs/swagger';
 import { successResponse } from '../helper/response';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UpdateImageFilesValidationPipe } from '../pipes/update-image-files-validation.pipe';
+import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
 
 @Controller('users')
 export class UsersController {
@@ -55,5 +58,14 @@ export class UsersController {
     @Body() updateUserDto?: UpdateUserDto,
   ) {
     return this.usersService.update(+req.user['userId'], image, updateUserDto);
+  }
+
+  @Delete('delete-account')
+  @UseGuards(JWTAuthGuard)
+  async deleteAccount(@Req() req) {
+    return successResponse(
+      await this.usersService.remove(+req.user['userId']),
+      'Account deleted successfully',
+    );
   }
 }

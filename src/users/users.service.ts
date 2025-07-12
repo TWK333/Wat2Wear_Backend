@@ -32,11 +32,12 @@ export class UsersService {
   }
 
   async findOneOrFail(id: number) {
-    const result = await this.findOne(id);
-    if (!result) {
-      throw new NotFoundException(`User with id ${id} not found`);
-    }
-    return result;
+    return this.findOne(id).then((result) => {
+      if (!result) {
+        throw new NotFoundException(`User with id ${id} not found`);
+      }
+      return result;
+    });
   }
 
   findByEmail(email: string) {
@@ -44,11 +45,12 @@ export class UsersService {
   }
 
   async findByEmailOrFail(email: string) {
-    const result = await this.findByEmail(email);
-    if (!result) {
-      throw new NotFoundException(`User with email ${email} not found`);
-    }
-    return result;
+    return this.findByEmail(email).then((result) => {
+      if (!result) {
+        throw new NotFoundException(`User with email ${email} not found`);
+      }
+      return result;
+    });
   }
 
   async update(
@@ -82,6 +84,11 @@ export class UsersService {
     }
 
     return await this.userRepository.update(user.id, updatedUserData);
+  }
+
+  async remove(id: number) {
+    const user = await this.findOneOrFail(id);
+    return await this.userRepository.softDelete(user);
   }
 
   async handleImageUpdate(user: User, image: Express.Multer.File) {

@@ -7,11 +7,13 @@ import {
   Param,
   Delete,
   UseGuards,
+  Req,
+  Query,
 } from '@nestjs/common';
 import { OutfitSchedulesService } from './outfit-schedules.service';
 import { CreateOutfitScheduleDto } from './dto/create-outfit-schedule.dto';
-import { UpdateOutfitScheduleDto } from './dto/update-outfit-schedule.dto';
 import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
+import { successResponse } from '../helper/response';
 
 @Controller('outfit-schedules')
 @UseGuards(JWTAuthGuard)
@@ -20,31 +22,70 @@ export class OutfitSchedulesController {
     private readonly outfitSchedulesService: OutfitSchedulesService,
   ) {}
 
-  @Post()
-  create(@Body() createOutfitScheduleDto: CreateOutfitScheduleDto) {
-    return this.outfitSchedulesService.create(createOutfitScheduleDto);
+  @Post(':outfitId')
+  async create(
+    @Param('outfitId') outfitId: number,
+    @Body() createOutfitScheduleDto: CreateOutfitScheduleDto,
+    @Req() req,
+  ) {
+    return successResponse(
+      await this.outfitSchedulesService.create(
+        +req.user['userId'],
+        outfitId,
+        createOutfitScheduleDto,
+      ),
+      'Outfit schedule created successfully',
+    );
   }
 
   @Get()
   findAll() {
-    return this.outfitSchedulesService.findAll();
+    return successResponse(
+      this.outfitSchedulesService.findAll(),
+      'Outfit schedules retrieved successfully',
+    );
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.outfitSchedulesService.findOne(+id);
+    return successResponse(
+      this.outfitSchedulesService.findOneOrFail(+id),
+      'Outfit schedule retrieved successfully',
+    );
   }
 
-  @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateOutfitScheduleDto: UpdateOutfitScheduleDto,
-  ) {
-    return this.outfitSchedulesService.update(+id, updateOutfitScheduleDto);
+  @Get('user')
+  findByUserId(@Req() req) {
+    return successResponse(
+      this.outfitSchedulesService.findByUserIdOrFail(+req.user['userId']),
+      'Outfit schedules retrieved successfully',
+    );
+  }
+
+  @Get('user/:date')
+  findByUserIdAndDate(@Query('date') date: Date, @Req() req) {
+    return successResponse(
+      this.outfitSchedulesService.findByUserIdAndDateOrFail(
+        +req.user['userId'],
+        date,
+      ),
+      'Outfit schedule retrieved successfully',
+    );
+  }
+
+  @Patch(':id/update/:outfitId')
+  async update(@Param('id') id: string, @Param('outfitId') outfitId: string) {
+    return successResponse(
+      await this.outfitSchedulesService.update(+id, +outfitId),
+      'Outfit schedule updated successfully',
+    );
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.outfitSchedulesService.remove(+id);
+  async remove(@Param('id') id: string) {
+    return successResponse(
+      await this.outfitSchedulesService.remove(+id),
+      'Outfit schedule removed successfully',
+    );
   }
 }

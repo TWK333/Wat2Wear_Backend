@@ -44,4 +44,8 @@ export default () => ({
     pass: process.env.MAIL_PASS,
     from: process.env.MAIL_FROM,
   },
+  OneSignal: {
+    appId: process.env.ONESIGNAL_APP_ID,
+    apiKey: process.env.ONESIGNAL_API_KEY,
+  },
 });

@@ -1,0 +1,38 @@
+{
+  "notification": {
+    "outfit_reminder": {
+      "title": "Today's Outfit is Ready!",
+      "message": "You've scheduled this outfit for today. Time to shine!"
+    },
+    "weather_alert": {
+      "sunny": {
+        "title": "It's a Bright Day!",
+        "message": "Perfect day for light and breathable outfits."
+      },
+      "partly_cloudy": {
+        "title": "Some Clouds Ahead",
+        "message": "It's partly cloudy. A light jacket might be helpful."
+      },
+      "cloudy": {
+        "title": "Cloudy Skies Today",
+        "message": "It may feel chilly — consider cozy layers."
+      },
+      "drizzle": {
+        "title": "Light Drizzle",
+        "message": "Take an umbrella or hoodie — light rain expected."
+      },
+      "rainy": {
+        "title": "Rain Alert!",
+        "message": "Expect showers today. Don't forget your umbrella!"
+      },
+      "snowy": {
+        "title": "Snowy Weather",
+        "message": "Bundle up and wear shoes with grip!"
+      },
+      "rain_thunder": {
+        "title": "Thunderstorm Warning!",
+        "message": "Heavy rain and thunder expected. Be safe!"
+      }
+    }
+  }
+}
