@@ -1,7 +1,7 @@
 import 'dotenv/config';
-import { CustomNamingStrategy } from 'src/database/naming-strategies/custom-naming-strategies';
 import { DataSourceOptions } from 'typeorm';
 import { SeederOptions } from 'typeorm-extension';
+import { CustomNamingStrategy } from '../database/naming-strategies/custom-naming-strategies';
 
 const productionDatabaseConfig: DataSourceOptions & SeederOptions = {
   type: process.env.DB_TYPE as any,
@@ -15,6 +15,11 @@ const productionDatabaseConfig: DataSourceOptions & SeederOptions = {
   migrations: [__dirname + '/../database/migrations/**/*{.ts,.js}'],
   seeds: ['src/database/seeds/*{.ts,.js}'],
   namingStrategy: new CustomNamingStrategy(),
+  dropSchema: false,
+  ssl:
+    process.env.NODE_ENV === 'production'
+      ? { rejectUnauthorized: false }
+      : undefined,
 };
 
 export default productionDatabaseConfig;

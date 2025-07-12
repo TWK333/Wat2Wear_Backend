@@ -63,12 +63,13 @@ export class OutfitsService {
     });
   }
 
-  findOneOrFail(id: number) {
-    const result = this.findOne(id);
-    if (!result) {
-      throw new NotFoundException('Outfit Not Found');
-    }
-    return result;
+  async findOneOrFail(id: number) {
+    return this.findOne(id).then((result) => {
+      if (!result) {
+        throw new NotFoundException('Outfit Not Found');
+      }
+      return result;
+    });
   }
 
   async update(

@@ -97,10 +97,10 @@ export class ClothingItemsService {
     });
   }
 
-  findOneOrFail(id: number) {
+  async findOneOrFail(id: number) {
     return this.findOne(id).then((result) => {
       if (!result) {
-        throw new NotFoundException('Clothing Item Not Found');
+        throw new NotFoundException(`Clothing Item with id ${id} Not Found`);
       }
       return result;
     });
@@ -112,12 +112,13 @@ export class ClothingItemsService {
     });
   }
 
-  findByIdsOrFail(id: number[]) {
-    const result = this.findByIds(id);
-    if (!result) {
-      throw new NotFoundException('Clothing Items Not Found');
-    }
-    return result;
+  async findByIdsOrFail(id: number[]) {
+    return this.findByIds(id).then((result) => {
+      if (!result || result.length === 0) {
+        throw new NotFoundException('Clothing Items Not Found');
+      }
+      return result;
+    });
   }
 
   async update(
