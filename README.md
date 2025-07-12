@@ -1,7 +1,7 @@
 # Wat2Wear Backend API
 
 <p align="center">
-  <img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" />
+  <img src="https://res.cloudinary.com/dfeci0jwr/image/upload/Wat2Wear_Logo_c1gzmu.png" width="120" height="66" alt="Wat2Wear Logo" />
 </p>
 
 <p align="center">
@@ -258,11 +258,14 @@ The API supports multiple authentication methods:
 - `PATCH /clothing-items/:id` - Update clothing item
 - `DELETE /clothing-items/:id` - Delete clothing item
 
-### Weather & Recommendations
+### Image Recognition & Backrgound Removal
 
-- `GET /weather-forecasts` - Get weather data
 - `POST /vision/detect` - Analyze clothing images
 - `POST /background-removal` - Remove image backgrounds
+
+### Weather
+
+- `GET /weather-forecasts` - Get weather data
 
 ## 🚀 Deployment
 
@@ -287,14 +290,6 @@ docker build -t wat2wear-backend .
 docker run -p 3000:3000 wat2wear-backend
 ```
 
-### Production Considerations
-
-1. **Security**: Use strong JWT secrets and enable HTTPS
-2. **Database**: Use a managed PostgreSQL service
-3. **File Storage**: Configure Cloudinary for production
-4. **Monitoring**: Set up logging and monitoring
-5. **CORS**: Configure allowed origins for production domains
-
 ## 🧪 Testing
 
 ```bash
@@ -316,23 +311,17 @@ npm run test:cov
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
 ## 🆘 Support
 
 For support and questions:
 
 - Create an issue in the repository
-- Contact the development team
+- Contact [tang25712@gmail.com]
 - Check the API documentation at `/api/docs`
 
 ## 🔗 Related Projects
 
-- **Frontend**: [Wat2Wear Frontend](link-to-frontend)
-- **Mobile App**: [Wat2Wear Mobile](link-to-mobile)
-- **Background Removal Service**: Python microservice for image processing
+- **Mobile App**: [Wat2Wear Mobile](https://github.com/TWK333/Wat2Wear_Mobile)
 
 ---
 
