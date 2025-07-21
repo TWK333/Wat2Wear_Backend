@@ -28,6 +28,9 @@ export class Outfit {
   @Column({ type: 'varchar', length: 255, nullable: false })
   imageFileId: string;
 
+  @Column({ type: 'boolean', default: false })
+  isFavourite: boolean;
+
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;
 
