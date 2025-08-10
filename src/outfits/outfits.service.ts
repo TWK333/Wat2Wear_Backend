@@ -102,4 +102,19 @@ export class OutfitsService {
 
     return await this.outfitsRepository.softDelete(outfit);
   }
+
+  async getTotals(userId: number) {
+    const totalOutfits = await this.outfitsRepository.count({
+      where: { user: { id: Equal(userId) } },
+    });
+
+    const totalFavouriteOutfits = await this.outfitsRepository.count({
+      where: { user: { id: Equal(userId) }, isFavourite: Equal(true) },
+    });
+
+    return {
+      totalOutfits,
+      totalFavouriteOutfits,
+    };
+  }
 }

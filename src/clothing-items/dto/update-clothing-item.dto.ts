@@ -28,8 +28,8 @@ export class UpdateClothingItemDto {
   details?: Details;
 
   @ApiProperty({ required: false })
-  @IsBoolean({ message: 'isFavorite must be a boolean' })
+  @IsBoolean({ message: 'isFavourite must be a boolean' })
   @IsOptional()
   @ParseBoolean()
-  isFavorite?: boolean;
+  isFavourite?: boolean;
 }

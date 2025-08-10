@@ -3,8 +3,8 @@ import { WeatherEnum } from '../enums/weather.enum';
 export const mapWeatherCodeToCondition = (code: number): WeatherEnum => {
   //These codes are based on the Open-Meteo weather codes.
   const sunnyCode = [0];
-  const partlyCloudyCode = [1];
-  const cloudyCode = [2, 3, 45, 48];
+  const partlyCloudyCode = [1, 2];
+  const cloudyCode = [3, 45, 48];
   const drizzleCode = [51, 53, 55, 56, 57];
   const rainyCode = [61, 63, 65, 66, 67, 80, 81, 82];
   const snowyCode = [71, 73, 75, 77, 85, 86];

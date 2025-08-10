@@ -37,7 +37,7 @@ export class ClothingItem {
   details?: object;
 
   @Column({ type: 'boolean', default: false })
-  isFavorite: boolean;
+  isFavourite: boolean;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

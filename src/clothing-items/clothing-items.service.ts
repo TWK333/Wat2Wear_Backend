@@ -84,7 +84,7 @@ export class ClothingItemsService {
     return this.clothingItemRepository
       .createQueryBuilder('clothing_item')
       .leftJoinAndSelect('clothing_item.outfits', 'outfits')
-      .where('clothing_item.userId = :userId', {
+      .where('clothing_item.user_id = :userId', {
         userId: id,
       })
       .andWhere(isolatedQueries)
@@ -141,7 +141,8 @@ export class ClothingItemsService {
       details: updateClothingItemDto?.details
         ? { ...clothingItem.details, ...updateClothingItemDto.details }
         : clothingItem.details,
-      isFavorite: updateClothingItemDto?.isFavorite ?? clothingItem.isFavorite,
+      isFavourite:
+        updateClothingItemDto?.isFavourite ?? clothingItem.isFavourite,
     };
 
     return await this.clothingItemRepository.update(
@@ -194,5 +195,20 @@ export class ClothingItemsService {
       clothingItem.id,
       updatedClothingItemData,
     );
+  }
+
+  async getTotals(userId: number) {
+    const totalClothingItems = await this.clothingItemRepository.count({
+      where: { user: { id: Equal(userId) } },
+    });
+
+    const totalFavouriteItems = await this.clothingItemRepository.count({
+      where: { user: { id: Equal(userId) }, isFavourite: Equal(true) },
+    });
+
+    return {
+      totalClothingItems,
+      totalFavouriteItems,
+    };
   }
 }

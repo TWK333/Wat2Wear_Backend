@@ -1,17 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import * as path from 'path';
 import * as fg from 'fast-glob';
-import { determinePath } from '../helper/determinePath';
 
 @Injectable()
 export class EnumsService {
   constructor() {}
 
   async getAllEnums() {
-    const basePath = path.join(process.cwd(), determinePath());
+    // Always use dist/ for both dev and prod because:
+    // - NestJS compiles TS to JS in dist/ even during development
+    // - Node.js only runs the compiled JS files, never the original TS files
+    const basePath = path.join(process.cwd(), 'dist');
     const allEnums = {};
 
-    const enumFiles = fg.sync('**/enums/*.enum.{ts,js}', {
+    // Always look for compiled .js enum files (not .ts)
+    const enumFiles = fg.sync('**/enums/*.enum.js', {
       cwd: basePath,
       absolute: true,
     });
@@ -19,9 +22,10 @@ export class EnumsService {
     for (const filePath of enumFiles) {
       const relativePath = path.relative(basePath, filePath);
       const parts = relativePath.split(path.sep);
-      const moduleName = parts[0];
+      const moduleName = parts[0]; // Get module name from folder structure
 
-      const enumData = require(filePath);
+      // Use require for CommonJS compiled files
+      const enumData = await require(filePath);
 
       if (!allEnums[moduleName]) {
         allEnums[moduleName] = {};
