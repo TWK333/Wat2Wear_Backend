@@ -19,7 +19,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { successResponse } from '../helper/response';
 import { FindAllOutfitsDto } from './dto/find-all-outfits-dto';
 import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
-import { CreateImageFilesValidationPipe } from '../pipes/create-image-files-validation.pipe';
 import { UpdateImageFilesValidationPipe } from '../pipes/update-image-files-validation.pipe';
 
 @Controller('outfits')
@@ -30,11 +29,16 @@ export class OutfitsController {
   @Post()
   @UseInterceptors(FileInterceptor('image'))
   async create(
-    @Query() createOutfitDto: CreateOutfitDto,
-    @UploadedFile(CreateImageFilesValidationPipe) image: Express.Multer.File,
+    @Req() req,
+    @Body() createOutfitDto: CreateOutfitDto,
+    @UploadedFile(UpdateImageFilesValidationPipe) image: Express.Multer.File,
   ) {
     return successResponse(
-      await this.outfitsService.create(createOutfitDto, image),
+      await this.outfitsService.create(
+        +req.user['userId'],
+        createOutfitDto,
+        image,
+      ),
       'Outfit created successfully',
     );
   }
@@ -64,13 +68,9 @@ export class OutfitsController {
   }
 
   @Patch(':id')
-  async update(
-    @Param('id') id: string,
-    @UploadedFile(UpdateImageFilesValidationPipe) image: Express.Multer.File,
-    @Body() updateOutfitDto: UpdateOutfitDto,
-  ) {
+  async update(@Param('id') id: string, @Body() query: UpdateOutfitDto) {
     return successResponse(
-      await this.outfitsService.update(+id, updateOutfitDto, image),
+      await this.outfitsService.update(+id, query),
       'Outfit updated successfully',
     );
   }

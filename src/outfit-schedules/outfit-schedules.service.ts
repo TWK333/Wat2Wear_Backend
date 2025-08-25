@@ -9,6 +9,7 @@ import { Equal, MoreThanOrEqual, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { NotificationType } from '../notifications/enums/notificationType.enum';
 import { NotificationsService } from '../notifications/notifications.service';
+import { handleErrorResponse } from '../helper/errorResponse';
 
 @Injectable()
 export class OutfitSchedulesService {
@@ -23,37 +24,49 @@ export class OutfitSchedulesService {
     outfitId: number,
     createOutfitScheduleDto: CreateOutfitScheduleDto,
   ) {
-    // Check if the date is already scheduled an outfit
-    const existingSchedule = await this.findByUserIdAndDate(
-      userId,
-      createOutfitScheduleDto.scheduleDate,
-    );
+    try {
+      const scheduleDate = new Date(
+        createOutfitScheduleDto.scheduleDate + 'T00:00:00.000Z',
+      );
+      // Check if the date is already scheduled an outfit
+      const existingSchedule = await this.findByUserIdAndDate(
+        userId,
+        scheduleDate,
+      );
 
-    if (existingSchedule) {
-      throw new BadRequestException(`OutfitSchedule is already exists`);
+      if (existingSchedule) {
+        throw new BadRequestException(`OutfitSchedule is already exists`);
+      }
+
+      return await this.outfitScheduleRepository.manager.transaction(
+        async (entityManager) => {
+          const outfitSchedule = entityManager.create(OutfitSchedule, {
+            ...createOutfitScheduleDto,
+            outfit: { id: outfitId },
+            user: { id: userId },
+          });
+          const saved = await entityManager.save(outfitSchedule);
+
+          await entityManager.findOne(OutfitSchedule, {
+            where: { id: Equal(saved.id) },
+            relations: ['outfit', 'outfit.clothingItems'],
+          });
+
+          const notification = {
+            scheduleId: outfitSchedule.id,
+            type: NotificationType.OUTFIT_REMINDER,
+            sentAt: scheduleDate,
+          };
+
+          return await this.notificationService.sendNotification(
+            userId,
+            notification,
+          );
+        },
+      );
+    } catch (error) {
+      handleErrorResponse(error);
     }
-
-    return await this.outfitScheduleRepository.manager.transaction(
-      async (entityManager) => {
-        const outfitSchedule = entityManager.create(OutfitSchedule, {
-          ...createOutfitScheduleDto,
-          outfit: { id: outfitId },
-          user: { id: userId },
-        });
-        await entityManager.save(outfitSchedule);
-
-        const notification = {
-          scheduleId: outfitSchedule.id,
-          type: NotificationType.OUTFIT_REMINDER,
-          sentAt: createOutfitScheduleDto.scheduleDate,
-        };
-
-        return await this.notificationService.sendNotification(
-          userId,
-          notification,
-        );
-      },
-    );
   }
 
   findAll() {

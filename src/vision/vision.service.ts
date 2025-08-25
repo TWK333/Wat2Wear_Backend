@@ -10,11 +10,15 @@ export class VisionService {
   ) {}
 
   async imageRecognition(image: Express.Multer.File[]) {
-    const detectedObjects = await this.detectObjectsFromBuffer(image);
-    const detectedLabels = await this.detectLabelsFromBuffer(image);
-    const detectedColors = await this.detectColorsFromBuffer(image);
+    try {
+      const detectedObjects = await this.detectObjectsFromBuffer(image);
+      const detectedLabels = await this.detectLabelsFromBuffer(image);
+      const detectedColors = await this.detectColorsFromBuffer(image);
 
-    return extractVisionData(detectedObjects, detectedLabels, detectedColors);
+      return extractVisionData(detectedObjects, detectedLabels, detectedColors);
+    } catch (error) {
+      handleErrorResponse(error);
+    }
   }
 
   private async detectObjectsFromBuffer(image: Express.Multer.File[]) {

@@ -37,6 +37,11 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
   email?: string;
 
   @ApiProperty({ required: false, type: 'string' })
+  @IsString({ message: 'Old Password must be a string' })
+  @IsOptional()
+  oldPassword?: string;
+
+  @ApiProperty({ required: false, type: 'string' })
   @IsString({ message: 'Password must be a string' })
   @IsOptional()
   password?: string;

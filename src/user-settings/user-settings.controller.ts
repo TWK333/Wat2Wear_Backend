@@ -9,7 +9,7 @@ import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
 export class UserSettingsController {
   constructor(private readonly userSettingsService: UserSettingsService) {}
 
-  @Get(':id')
+  @Get()
   async findOrCreateDefaultById(@Req() req) {
     return successResponse(
       await this.userSettingsService.findOrCreateDefaultByUserId(
@@ -19,7 +19,7 @@ export class UserSettingsController {
     );
   }
 
-  @Patch(':id')
+  @Patch()
   async update(@Req() req, @Body() updateUserSettingDto: UpdateUserSettingDto) {
     return successResponse(
       await this.userSettingsService.update(

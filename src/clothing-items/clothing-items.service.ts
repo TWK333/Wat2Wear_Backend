@@ -11,6 +11,7 @@ import { UploadService } from '../upload/upload.service';
 import { VisionService } from '../vision/vision.service';
 import { BackgroundRemovalService } from '../background_removal/background_removal.service';
 import { FindAllClothingItemDto } from './dto/find-all-clothing-item.dto';
+import { handleErrorResponse } from '../helper/errorResponse';
 
 @Injectable()
 export class ClothingItemsService {
@@ -23,46 +24,56 @@ export class ClothingItemsService {
   ) {}
 
   async create(image: Express.Multer.File[], userId: number) {
-    return await this.clothingItemRepository.manager.transaction(
-      async (entityManager) => {
-        const removedBackgroundImages =
-          (await this.backgroundRemovalService.removeImageBackground(image)) ??
-          image;
+    try {
+      return await this.clothingItemRepository.manager.transaction(
+        async (entityManager) => {
+          const removedBackgroundImages =
+            (await this.backgroundRemovalService.removeImageBackground(
+              image,
+            )) ?? image;
 
-        const uploadedImage = await this.uploadService.uploadImage(
-          removedBackgroundImages,
-          ClothingItem.path_name,
-        );
+          const imageRecognition = await this.visionService.imageRecognition(
+            removedBackgroundImages,
+          );
 
-        const imageRecognition = await this.visionService.imageRecognition(
-          removedBackgroundImages,
-        );
+          const uploadedImage = await this.uploadService.uploadImage(
+            removedBackgroundImages,
+            ClothingItem.path_name,
+          );
 
-        const clothingItems: ClothingItem[] = [];
+          const clothingItems: ClothingItem[] = [];
 
-        for (let index = 0; index < imageRecognition.length; index++) {
-          const clothingItem = entityManager.create(ClothingItem, {
-            type: imageRecognition[index].object,
-            details: { label: imageRecognition[index].label },
-            color: imageRecognition[index].color,
-            imageUrl: uploadedImage[index].imageUrl,
-            imageFileId: uploadedImage[index].imageFileId,
-            user: { id: userId },
-          });
+          for (let index = 0; index < image.length; index++) {
+            const clothingItem = entityManager.create(ClothingItem, {
+              type: imageRecognition[index].object,
+              details: { label: imageRecognition[index].label },
+              color: imageRecognition[index].color,
+              imageUrl: uploadedImage[index].imageUrl,
+              imageFileId: uploadedImage[index].imageFileId,
+              user: { id: userId },
+            });
 
-          clothingItems.push(clothingItem);
-        }
+            clothingItems.push(clothingItem);
+          }
 
-        return await entityManager.save(clothingItems);
-      },
-    );
+          return await entityManager.save(clothingItems);
+        },
+      );
+    } catch (error) {
+      handleErrorResponse(error);
+    }
   }
 
   async findAll(id: number, query?: FindAllClothingItemDto) {
     const queries: any = {};
+    const isFavourite = query?.isFavourite;
     const searchName = query?.search?.name || '';
     const searchBrand = query?.search?.details?.brand || '';
     const searchSize = query?.search?.details?.size || '';
+
+    if (isFavourite) {
+      queries['isFavourite'] = Equal(isFavourite);
+    }
 
     if (searchName) {
       queries['name'] = ILike('%' + searchName + '%');
@@ -76,19 +87,19 @@ export class ClothingItemsService {
       queries['details']['brand'] = ILike('%' + searchSize + '%');
     }
 
-    // OR operator queries
-    const isolatedQueries = Object.keys(queries).map((key) => {
-      return { key: queries[key] };
-    });
-
-    return this.clothingItemRepository
+    const queryBuilder = this.clothingItemRepository
       .createQueryBuilder('clothing_item')
       .leftJoinAndSelect('clothing_item.outfits', 'outfits')
       .where('clothing_item.user_id = :userId', {
         userId: id,
-      })
-      .andWhere(isolatedQueries)
-      .getMany();
+      });
+
+    // Apply additional queries if they exist
+    if (Object.keys(queries).length > 0) {
+      queryBuilder.andWhere(queries);
+    }
+
+    return queryBuilder.getMany();
   }
 
   findOne(id: number) {

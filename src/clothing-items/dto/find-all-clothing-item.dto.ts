@@ -33,8 +33,8 @@ export class FindAllClothingItemDto {
   search?: ClothingItemSearchQueryDto;
 
   @ApiProperty({ required: false, type: 'boolean' })
-  @IsBoolean({ message: 'isFavourite must be a boolean' })
   @IsOptional()
+  @IsBoolean({ message: 'isFavourite must be a boolean' })
   @ParseBoolean()
   isFavourite?: boolean;
 }

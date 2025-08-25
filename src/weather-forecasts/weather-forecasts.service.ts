@@ -41,7 +41,6 @@ export class WeatherForecastsService {
         return res.data;
       })
       .catch((error) => {
-        console.error('Error fetching weather data:', error);
         handleErrorResponse(error);
       });
 

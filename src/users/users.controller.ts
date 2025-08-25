@@ -21,35 +21,36 @@ import { UpdateImageFilesValidationPipe } from '../pipes/update-image-files-vali
 import { JWTAuthGuard } from '../auth/guard/jwt-auth.guard';
 
 @Controller('users')
+@UseGuards(JWTAuthGuard)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
   @ApiConsumes('application/x-www-form-urlencoded')
-  create(@Body() createUserDto: CreateUserDto) {
+  async create(@Body() createUserDto: CreateUserDto) {
     return successResponse(
-      this.usersService.create(createUserDto),
+      await this.usersService.create(createUserDto),
       'User created successfully',
     );
   }
 
   @Get()
-  findAll() {
+  async findAll() {
     return successResponse(
-      this.usersService.findAll(),
+      await this.usersService.findAll(),
       'Users retrieved successfully',
     );
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
+  @Get('/profiles')
+  async findOne(@Req() req) {
     return successResponse(
-      this.usersService.findOne(+id),
+      await this.usersService.findOne(+req.user['userId']),
       'User retrieved successfully',
     );
   }
 
-  @Patch(':id')
+  @Patch()
   @UseInterceptors(FileInterceptor('image'))
   update(
     @Req() req,

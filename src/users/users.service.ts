@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -10,6 +11,9 @@ import { Equal, Repository } from 'typeorm';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UploadService } from '../upload/upload.service';
 import * as bcrypt from 'bcrypt';
+import { AuthService } from '../auth/auth.service';
+import comparePassword from '../auth/helper/comparePassword';
+import hashPassword from '../auth/helper/hashPassword';
 
 @Injectable()
 export class UsersService {
@@ -65,7 +69,22 @@ export class UsersService {
     const user: any = await this.findOneOrFail(id);
 
     if (image) {
-      return await this.handleImageUpdate(user, image);
+      const result = await this.handleImageUpdate(user, image);
+
+      // check if result is array
+      const finalResult = Array.isArray(result) ? result[0] : result;
+
+      const updatedUserData: Partial<User> = {
+        ...user, // merge existing user
+        imageUrl: finalResult?.imageUrl,
+        imageFileId: finalResult?.imageFileId,
+      };
+
+      // Using save() instead of update() because require to return the new data
+      const { password, ...newUser } =
+        await this.userRepository.save(updatedUserData);
+
+      return newUser;
     }
 
     const updatedUserData: Partial<User> = {
@@ -77,10 +96,16 @@ export class UsersService {
     };
 
     if (updateUserDto?.password) {
-      updatedUserData.password = await bcrypt.hash(
-        updateUserDto.password,
-        await bcrypt.genSalt(12),
+      const isPasswordMatch = await comparePassword(
+        updateUserDto.oldPassword,
+        user.password,
       );
+
+      if (!isPasswordMatch) {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+
+      updatedUserData.password = await hashPassword(updateUserDto.password);
     }
 
     return await this.userRepository.update(user.id, updatedUserData);
@@ -92,22 +117,15 @@ export class UsersService {
   }
 
   async handleImageUpdate(user: User, image: Express.Multer.File) {
-    let result;
     if (!user.imageUrl || !user.imageFileId) {
-      result = await this.uploadService.uploadImage([image], User.path_name);
+      return await this.uploadService.uploadImage([image], User.path_name);
     } else {
-      result = await this.uploadService.replaceImage(
+      return await this.uploadService.replaceImage(
         user.imageFileId,
         image,
         User.path_name,
       );
     }
-    const updatedUserData: Partial<User> = {
-      imageUrl: result.imageUrl,
-      imageFileId: result.imageFileId,
-    };
-
-    return await this.userRepository.update(user.id, updatedUserData);
   }
 
   async updateRefreshToken(id: number, refreshToken: string) {
