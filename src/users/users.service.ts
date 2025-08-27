@@ -93,9 +93,13 @@ export class UsersService {
       details: updateUserDto?.details
         ? { ...user.details, ...updateUserDto.details }
         : user.details,
+      imageFileId: updateUserDto?.imageFileId ?? user.imageFileId,
+      imageUrl: updateUserDto?.imageUrl ?? user.imageUrl,
+      refreshToken: updateUserDto?.refreshToken ?? user.refreshToken,
+      ...user,
     };
 
-    if (updateUserDto?.password) {
+    if (updateUserDto?.password && updateUserDto?.oldPassword) {
       const isPasswordMatch = await comparePassword(
         updateUserDto.oldPassword,
         user.password,
@@ -104,7 +108,9 @@ export class UsersService {
       if (!isPasswordMatch) {
         throw new UnauthorizedException('Invalid credentials');
       }
+    }
 
+    if (updateUserDto?.password) {
       updatedUserData.password = await hashPassword(updateUserDto.password);
     }
 

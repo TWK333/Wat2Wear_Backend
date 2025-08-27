@@ -128,8 +128,7 @@ export class AuthService {
 
     const resetToken = await this.generateToken(user.id, Token.RESET);
 
-    const resetLink = `${this.configService.get('appDeepLink')}(auth)/reset-password?token=${resetToken}`;
-    console.log(resetLink);
+    const resetLink = `${this.configService.get('appDeepLink')}?token=${resetToken}`;
     // Send email with reset token
     return await this.mailService.createPasswordResetEmail({
       email: user.email,
@@ -141,6 +140,7 @@ export class AuthService {
     if (resetPasswordDto.newPassword !== resetPasswordDto.newConfirmPassword) {
       throw new BadRequestException('Passwords do not match');
     }
+
     const user = await this.usersService.findOneOrFail(userId);
 
     const newPassword = {
@@ -179,6 +179,8 @@ export class AuthService {
 
     const payload = ticket.getPayload();
 
+    console.log(payload);
+
     if (!payload) {
       throw new UnauthorizedException('Invalid Google ID token');
     }
@@ -187,23 +189,6 @@ export class AuthService {
   }
 
   private async validateFacebookToken(facebookToken: string) {
-    const appId = this.configService.get<string>('Facebook.appId');
-    const appSecret = this.configService.get<string>('Facebook.appSecret');
-    const appAccessToken = `${appId}|${appSecret}`;
-
-    const { data: debugToken } = await firstValueFrom(
-      this.httpService.get('https://graph.facebook.com/debug_token', {
-        params: {
-          input_token: facebookToken,
-          access_token: appAccessToken,
-        },
-      }),
-    );
-
-    if (!debugToken?.data?.is_valid) {
-      throw new UnauthorizedException('Invalid Facebook token');
-    }
-
     const { data: fbUser } = await firstValueFrom(
       this.httpService.get('https://graph.facebook.com/me', {
         params: {
@@ -212,6 +197,8 @@ export class AuthService {
         },
       }),
     );
+
+    console.log(fbUser);
 
     return fbUser;
   }

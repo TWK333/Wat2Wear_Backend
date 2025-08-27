@@ -29,14 +29,14 @@ export class OutfitSchedulesService {
         createOutfitScheduleDto.scheduleDate + 'T00:00:00.000Z',
       );
       // Check if the date is already scheduled an outfit
-      const existingSchedule = await this.findByUserIdAndDate(
-        userId,
-        scheduleDate,
-      );
+      // const existingSchedule = await this.findByUserIdAndDate(
+      //   userId,
+      //   scheduleDate,
+      // );
 
-      if (existingSchedule) {
-        throw new BadRequestException(`OutfitSchedule is already exists`);
-      }
+      // if (existingSchedule) {
+      //   throw new BadRequestException(`OutfitSchedule is already exists`);
+      // }
 
       return await this.outfitScheduleRepository.manager.transaction(
         async (entityManager) => {
@@ -47,21 +47,22 @@ export class OutfitSchedulesService {
           });
           const saved = await entityManager.save(outfitSchedule);
 
-          await entityManager.findOne(OutfitSchedule, {
-            where: { id: Equal(saved.id) },
-            relations: ['outfit', 'outfit.clothingItems'],
-          });
-
           const notification = {
             scheduleId: outfitSchedule.id,
             type: NotificationType.OUTFIT_REMINDER,
             sentAt: scheduleDate,
           };
 
-          return await this.notificationService.sendNotification(
+          await this.notificationService.sendNotification(
             userId,
             notification,
+            entityManager,
           );
+
+          return await entityManager.findOne(OutfitSchedule, {
+            where: { id: Equal(saved.id) },
+            relations: ['outfit', 'outfit.clothingItems'],
+          });
         },
       );
     } catch (error) {
