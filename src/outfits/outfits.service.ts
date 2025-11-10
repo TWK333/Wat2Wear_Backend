@@ -90,9 +90,13 @@ export class OutfitsService {
   }
 
   async remove(id: number) {
-    await this.findOneOrFail(id);
+    this.outfitsRepository.manager.transaction(async (entityManager) => {
+      const outfit = await this.findOneOrFail(id);
 
-    return await this.outfitsRepository.softDelete(id);
+      await this.uploadService.deleteImage(outfit.imageFileId);
+
+      return await entityManager.softDelete(Outfit, id);
+    });
   }
 
   async getTotals(userId: number) {

@@ -198,8 +198,6 @@ export class AuthService {
       }),
     );
 
-    console.log(fbUser);
-
     return fbUser;
   }
 
@@ -246,29 +244,6 @@ export class AuthService {
       expiresIn: expiration,
     });
   }
-
-  // private async validateToken(token: string, type: Token) {
-  //   try {
-  //     let secret: string;
-
-  //     if (type === Token.JWT) {
-  //       secret = this.configService.get<string>('Auth.jwtSecret');
-  //     } else if (type === Token.REFRESH) {
-  //       secret = this.configService.get<string>('Auth.jwtRefreshSecret');
-  //     } else if (type === Token.RESET) {
-  //       secret = this.configService.get<string>('Auth.jwtResetSecret');
-  //     } else {
-  //       throw new BadRequestException('Invalid token type');
-  //     }
-
-  //     const payload = await this.jwtService.verifyAsync(token, {
-  //       secret: secret,
-  //     });
-  //     return payload;
-  //   } catch (error) {
-  //     return handleErrorResponse(error);
-  //   }
-  // }
 
   private async createSocialUser(
     email: string,

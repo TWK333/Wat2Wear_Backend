@@ -39,9 +39,9 @@ export class OutfitSchedulesController {
   }
 
   @Get()
-  async findAll() {
+  async findAll(@Req() req) {
     return successResponse(
-      await this.outfitSchedulesService.findAll(),
+      await this.outfitSchedulesService.findAll(+req.user['userId']),
       'Outfit schedules retrieved successfully',
     );
   }

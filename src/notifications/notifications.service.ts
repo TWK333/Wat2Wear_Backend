@@ -75,7 +75,7 @@ export class NotificationsService {
 
         if (alreadySent) {
           // Skip sending & saving a duplicate
-          return null;
+          return;
         }
       }
 
@@ -117,13 +117,18 @@ export class NotificationsService {
         oneSignalNotification,
       );
 
+      if (!result.id) {
+        // Since not all users are enabled for the notification, can't proceed further
+        return;
+      }
+
       const onesignalId = result.id;
 
       if (!onesignalId) {
         throw new NotFoundException('Failed to send notification');
       }
 
-      return await repo.save(
+      const notification = await repo.save(
         repo.create({
           isRead: false,
           user: { id: userId },
@@ -134,6 +139,7 @@ export class NotificationsService {
           onesignalId,
         }),
       );
+      return notification;
     } catch (error) {
       handleErrorResponse(error);
     }
