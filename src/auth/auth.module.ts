@@ -11,6 +11,8 @@ import { MailModule } from '../mail/mail.module';
 import { OAuth2Client } from 'google-auth-library';
 import { UploadModule } from '../upload/upload.module';
 import { HttpModule } from '@nestjs/axios';
+import { JwtResetStrategy } from './strategy/jwt-reset.strategy';
+import { JwtRefreshStrategy } from './strategy/jwt-refresh.strategy';
 
 @Module({
   imports: [
@@ -36,6 +38,8 @@ import { HttpModule } from '@nestjs/axios';
     AuthService,
     LocalStrategy,
     JwtStrategy,
+    JwtResetStrategy,
+    JwtRefreshStrategy,
     {
       provide: 'GOOGLE_OAUTH_CLIENT',
       inject: [ConfigService],

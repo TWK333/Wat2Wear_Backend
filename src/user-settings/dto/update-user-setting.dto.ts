@@ -4,7 +4,7 @@ import { ParseBoolean } from '../../config/decorator/ParseBoolean';
 
 export class UpdateUserSettingDto {
   @ApiProperty({ required: false, type: 'boolean' })
+  // @ParseBoolean()
   @IsBoolean({ message: 'AllowNotification must be a boolean' })
-  @ParseBoolean()
   allowNotification: boolean;
 }

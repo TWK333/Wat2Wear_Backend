@@ -39,33 +39,33 @@ export class OutfitSchedulesController {
   }
 
   @Get()
-  findAll() {
+  async findAll(@Req() req) {
     return successResponse(
-      this.outfitSchedulesService.findAll(),
+      await this.outfitSchedulesService.findAll(+req.user['userId']),
       'Outfit schedules retrieved successfully',
     );
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  async findOne(@Param('id') id: string) {
     return successResponse(
-      this.outfitSchedulesService.findOneOrFail(+id),
+      await this.outfitSchedulesService.findOneOrFail(+id),
       'Outfit schedule retrieved successfully',
     );
   }
 
-  @Get('user')
-  findByUserId(@Req() req) {
+  @Get('user/all')
+  async findByUserId(@Req() req) {
     return successResponse(
-      this.outfitSchedulesService.findByUserIdOrFail(+req.user['userId']),
+      await this.outfitSchedulesService.findByUserId(+req.user['userId']),
       'Outfit schedules retrieved successfully',
     );
   }
 
   @Get('user/:date')
-  findByUserIdAndDate(@Query('date') date: Date, @Req() req) {
+  async findByUserIdAndDate(@Query('date') date: Date, @Req() req) {
     return successResponse(
-      this.outfitSchedulesService.findByUserIdAndDateOrFail(
+      await this.outfitSchedulesService.findByUserIdAndDateOrFail(
         +req.user['userId'],
         date,
       ),

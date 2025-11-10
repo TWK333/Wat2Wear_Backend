@@ -13,9 +13,5 @@ export class CreateOutfitScheduleDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/, {
     message: 'scheduleDate must be in YYYY-MM-DD format',
   }) // To validate the date format
-  @Transform(({ value }) => {
-    const date = new Date(value + 'T00:00:00.000Z'); // Convert to UTC time zone since the Date type always includes time
-    return date;
-  })
-  scheduleDate: Date;
+  scheduleDate: string;
 }

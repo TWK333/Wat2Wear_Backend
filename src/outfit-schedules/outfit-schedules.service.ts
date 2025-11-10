@@ -5,10 +5,11 @@ import {
 } from '@nestjs/common';
 import { CreateOutfitScheduleDto } from './dto/create-outfit-schedule.dto';
 import { OutfitSchedule } from './entities/outfit-schedule.entity';
-import { Equal, MoreThanOrEqual, Repository } from 'typeorm';
+import { Equal, IsNull, MoreThanOrEqual, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { NotificationType } from '../notifications/enums/notificationType.enum';
 import { NotificationsService } from '../notifications/notifications.service';
+import { handleErrorResponse } from '../helper/errorResponse';
 
 @Injectable()
 export class OutfitSchedulesService {
@@ -23,43 +24,69 @@ export class OutfitSchedulesService {
     outfitId: number,
     createOutfitScheduleDto: CreateOutfitScheduleDto,
   ) {
-    // Check if the date is already scheduled an outfit
-    const existingSchedule = await this.findByUserIdAndDate(
-      userId,
-      createOutfitScheduleDto.scheduleDate,
-    );
+    try {
+      const scheduleDate = new Date(createOutfitScheduleDto.scheduleDate);
+      // Force it to be 8:00 AM local time
+      scheduleDate.setHours(8, 0, 0, 0);
 
-    if (existingSchedule) {
-      throw new BadRequestException(`OutfitSchedule is already exists`);
+      const now = new Date();
+
+      // If scheduleDate already passed, push forward 1 hour
+      if (scheduleDate <= now) {
+        scheduleDate.setTime(now.getTime() + 60 * 60 * 1000);
+      }
+
+      // Check if the date is already scheduled an outfit
+      // const existingSchedule = await this.findByUserIdAndDate(
+      //   userId,
+      //   scheduleDate,
+      // );
+
+      // if (existingSchedule) {
+      //   throw new BadRequestException(`OutfitSchedule is already exists`);
+      // }
+
+      return await this.outfitScheduleRepository.manager.transaction(
+        async (entityManager) => {
+          const outfitSchedule = entityManager.create(OutfitSchedule, {
+            scheduleDate: scheduleDate,
+            outfit: { id: outfitId },
+            user: { id: userId },
+          });
+          const saved = await entityManager.save(outfitSchedule);
+
+          const notification = {
+            scheduleId: outfitSchedule.id,
+            type: NotificationType.OUTFIT_REMINDER,
+            sentAt: scheduleDate,
+          };
+
+          await this.notificationService.sendNotification(
+            userId,
+            notification,
+            entityManager,
+          );
+
+          return await entityManager.findOne(OutfitSchedule, {
+            where: { id: Equal(saved.id) },
+            relations: ['outfit', 'outfit.clothingItems'],
+          });
+        },
+      );
+    } catch (error) {
+      handleErrorResponse(error);
     }
-
-    return await this.outfitScheduleRepository.manager.transaction(
-      async (entityManager) => {
-        const outfitSchedule = entityManager.create(OutfitSchedule, {
-          ...createOutfitScheduleDto,
-          outfit: { id: outfitId },
-          user: { id: userId },
-        });
-        await entityManager.save(outfitSchedule);
-
-        const notification = {
-          scheduleId: outfitSchedule.id,
-          type: NotificationType.OUTFIT_REMINDER,
-          sentAt: createOutfitScheduleDto.scheduleDate,
-        };
-
-        return await this.notificationService.sendNotification(
-          userId,
-          notification,
-        );
-      },
-    );
   }
 
-  findAll() {
+  findAll(userId: number) {
     return this.outfitScheduleRepository.find({
       relations: ['outfit', 'outfit.clothingItems'],
+      withDeleted: true,
       order: { scheduleDate: 'ASC' },
+      where: {
+        user: { id: Equal(userId) },
+        deletedAt: IsNull(),
+      },
     });
   }
 
@@ -132,7 +159,11 @@ export class OutfitSchedulesService {
       async (entityManager) => {
         const outfitScheduled = await this.findOneOrFail(id);
 
-        await this.notificationService.cancelNotification(outfitScheduled.id);
+        const now = new Date();
+        // Only cancel notification if it hasn't been sent yet
+        if (outfitScheduled.scheduleDate > now) {
+          await this.notificationService.cancelNotification(outfitScheduled.id);
+        }
 
         return await entityManager.softDelete(
           OutfitSchedule,

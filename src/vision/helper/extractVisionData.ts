@@ -25,7 +25,7 @@ const extractVisionData = (
           ?.map((labelObject) => labelObject.label)
           .join('|') || '',
       color: getColorGroup(
-        detectedColors[index]?.color || { r: 0, g: 0, b: 0 },
+        detectedColors[index]?.color ?? { r: 0, g: 0, b: 0 },
       ),
     });
   });

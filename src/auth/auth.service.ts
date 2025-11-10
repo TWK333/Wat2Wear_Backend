@@ -7,13 +7,11 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
-import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto';
 import { JwtService } from '@nestjs/jwt/dist/jwt.service';
 import { ConfigService } from '@nestjs/config/dist/config.service';
 import { User } from '../users/entities/user.entity';
 import { RegisterDto } from './dto/register.dto';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { handleErrorResponse } from '../helper/errorResponse';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { Token } from './enums/token.enum';
@@ -26,6 +24,8 @@ import { downloadImageAsBuffer } from '../helper/downloadImageAsBuffer';
 import { FacebookLoginDto } from './dto/facebook-login.dto';
 import { firstValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
+import comparePassword from './helper/comparePassword';
+import hashPassword from './helper/hashPassword';
 
 @Injectable()
 export class AuthService {
@@ -50,7 +50,7 @@ export class AuthService {
       throw new BadRequestException('Passwords do not match');
     }
 
-    const hashedPassword = await this.hashPassword(registerDto.password);
+    const hashedPassword = await hashPassword(registerDto.password);
 
     const user = await this.usersService.create({
       ...registerDto,
@@ -106,24 +106,10 @@ export class AuthService {
     return await this.attachTokens(user);
   }
 
-  async refreshToken(refreshTokenDto: RefreshTokenDto) {
-    const payload = await this.validateToken(
-      refreshTokenDto.refreshToken,
-      Token.REFRESH,
-    );
-
-    if (payload.type !== Token.REFRESH) {
-      throw new UnauthorizedException('Invalid token type');
-    }
-
-    const user = await this.usersService.findOneOrFail(payload.sub);
-
+  async refreshToken(user: User) {
     // Check if the refresh token matches the one stored and exists in the database
-    if (
-      !user.refreshToken ||
-      user.refreshToken !== refreshTokenDto.refreshToken
-    ) {
-      throw new UnauthorizedException('Invalid refresh token');
+    if (!user.refreshToken) {
+      throw new UnauthorizedException('Missing refresh token');
     }
 
     return await this.attachTokens(user);
@@ -142,8 +128,7 @@ export class AuthService {
 
     const resetToken = await this.generateToken(user.id, Token.RESET);
 
-    const resetLink = `${this.configService.get('appDeepLink')}reset-password?token=${resetToken}`;
-
+    const resetLink = `${this.configService.get('appDeepLink')}?token=${resetToken}`;
     // Send email with reset token
     return await this.mailService.createPasswordResetEmail({
       email: user.email,
@@ -155,6 +140,7 @@ export class AuthService {
     if (resetPasswordDto.newPassword !== resetPasswordDto.newConfirmPassword) {
       throw new BadRequestException('Passwords do not match');
     }
+
     const user = await this.usersService.findOneOrFail(userId);
 
     const newPassword = {
@@ -171,7 +157,7 @@ export class AuthService {
       throw new NotFoundException('User not found');
     }
 
-    const isPasswordMatch = await this.comparePassword(
+    const isPasswordMatch = await comparePassword(
       loginDto.password,
       user.password,
     );
@@ -185,15 +171,6 @@ export class AuthService {
     return result;
   }
 
-  async hashPassword(password: string) {
-    const salt = await bcrypt.genSalt(12);
-    return await bcrypt.hash(password, salt);
-  }
-
-  async comparePassword(plainPassword: string, hashedPassword: string) {
-    return await bcrypt.compare(plainPassword, hashedPassword);
-  }
-
   private async validateGoogleToken(googleToken: string) {
     const ticket = await this.oauthClient.verifyIdToken({
       idToken: googleToken,
@@ -201,6 +178,8 @@ export class AuthService {
     });
 
     const payload = ticket.getPayload();
+
+    console.log(payload);
 
     if (!payload) {
       throw new UnauthorizedException('Invalid Google ID token');
@@ -210,23 +189,6 @@ export class AuthService {
   }
 
   private async validateFacebookToken(facebookToken: string) {
-    const appId = this.configService.get<string>('Facebook.appId');
-    const appSecret = this.configService.get<string>('Facebook.appSecret');
-    const appAccessToken = `${appId}|${appSecret}`;
-
-    const { data: debugToken } = await firstValueFrom(
-      this.httpService.get('https://graph.facebook.com/debug_token', {
-        params: {
-          input_token: facebookToken,
-          access_token: appAccessToken,
-        },
-      }),
-    );
-
-    if (!debugToken?.data?.is_valid) {
-      throw new UnauthorizedException('Invalid Facebook token');
-    }
-
     const { data: fbUser } = await firstValueFrom(
       this.httpService.get('https://graph.facebook.com/me', {
         params: {
@@ -245,8 +207,10 @@ export class AuthService {
 
     await this.usersService.updateRefreshToken(user.id, refreshToken);
 
+    const { password, ...result } = user;
+
     return {
-      ...user,
+      user: result,
       accessToken,
       refreshToken,
     };
@@ -279,29 +243,6 @@ export class AuthService {
       secret: secret,
       expiresIn: expiration,
     });
-  }
-
-  private async validateToken(token: string, type: Token) {
-    try {
-      let secret: string;
-
-      if (type === Token.JWT) {
-        secret = this.configService.get<string>('Auth.jwtSecret');
-      } else if (type === Token.REFRESH) {
-        secret = this.configService.get<string>('Auth.jwtRefreshSecret');
-      } else if (type === Token.RESET) {
-        secret = this.configService.get<string>('Auth.jwtResetSecret');
-      } else {
-        throw new BadRequestException('Invalid token type');
-      }
-
-      const payload = await this.jwtService.verifyAsync(token, {
-        secret: secret,
-      });
-      return payload;
-    } catch (error) {
-      return handleErrorResponse(error);
-    }
   }
 
   private async createSocialUser(

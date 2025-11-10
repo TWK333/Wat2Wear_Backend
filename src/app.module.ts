@@ -35,13 +35,14 @@ import { EnumsModule } from './enums/enums.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService): TypeOrmModuleOptions => {
-        const isProduction = configService.get('node_env') === 'production';
-        const baseConfig = isProduction
-          ? productionDatabaseConfig
-          : databaseConfig;
+        // const isProduction = configService.get('node_env') === 'production';
+        // const baseConfig = isProduction
+        //   ? productionDatabaseConfig
+        //   : databaseConfig;
 
         return {
-          ...baseConfig,
+          // ...baseConfig,
+          ...databaseConfig,
           synchronize: false,
           autoLoadEntities: true,
         };

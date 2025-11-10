@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsObject, IsOptional, IsString } from 'class-validator';
 import { ParseBoolean } from '../../config/decorator/ParseBoolean';
 import { Type } from 'class-transformer';
 
@@ -22,14 +22,14 @@ export class UpdateClothingItemDto {
   name?: string;
 
   @ApiProperty({ required: false })
-  @IsEnum(Details, { message: 'Details must be a valid Details object' })
+  @IsObject({ message: 'Details must be a valid Details object' })
   @IsOptional()
   @Type(() => Details)
   details?: Details;
 
   @ApiProperty({ required: false })
-  @IsBoolean({ message: 'isFavorite must be a boolean' })
+  @IsBoolean({ message: 'isFavourite must be a boolean' })
   @IsOptional()
   @ParseBoolean()
-  isFavorite?: boolean;
+  isFavourite?: boolean;
 }

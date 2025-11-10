@@ -41,7 +41,6 @@ export class WeatherForecastsService {
         return res.data;
       })
       .catch((error) => {
-        console.error('Error fetching weather data:', error);
         handleErrorResponse(error);
       });
 
@@ -71,12 +70,14 @@ export class WeatherForecastsService {
   ) {
     const notificationContent = {
       type: NotificationType.WEATHER_ALERTS,
-      sentAt: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2 hours later
+      // sentAt: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2 hours later
+      sentAt: new Date(Date.now() + 10 * 1000), // 10 seconds later
     };
 
     return await this.notificationsService.sendNotification(
       userId,
       notificationContent,
+      undefined,
       true,
       weatherData.condition as WeatherEnum,
     );

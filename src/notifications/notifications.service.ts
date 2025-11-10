@@ -2,7 +2,14 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Notification } from './entities/notification.entity';
-import { Equal, LessThanOrEqual, Repository } from 'typeorm';
+import {
+  Between,
+  EntityManager,
+  Equal,
+  IsNull,
+  LessThanOrEqual,
+  Repository,
+} from 'typeorm';
 import {
   DefaultApi,
   Notification as OneSignalNotification,
@@ -12,6 +19,7 @@ import { ConfigService } from '@nestjs/config';
 import { SendNotificationDto } from './dto/send-notification.dto';
 import { handleErrorResponse } from '../helper/errorResponse';
 import { WeatherEnum } from '../weather-forecasts/enums/weather.enum';
+import { NotificationType } from './enums/notificationType.enum';
 
 @Injectable()
 export class NotificationsService {
@@ -42,10 +50,35 @@ export class NotificationsService {
   async sendNotification(
     userId: number,
     sendNotificationDto: SendNotificationDto,
+    entityManager?: EntityManager,
     sendAll?: boolean,
     weatherCondition?: WeatherEnum,
   ) {
     try {
+      const repo = entityManager
+        ? entityManager.getRepository(Notification)
+        : this.notificationRepository;
+
+      if (sendNotificationDto.type === NotificationType.WEATHER_ALERTS) {
+        const now = new Date();
+        const twoHoursAgo = new Date(now.getTime() - 2 * 60 * 60 * 1000);
+
+        // Block if we've already sent one in the last 2 hours
+        const alreadySent = await repo.findOne({
+          where: {
+            user: { id: Equal(userId) },
+            type: Equal(NotificationType.WEATHER_ALERTS),
+            sentAt: Between(twoHoursAgo, now),
+            deletedAt: IsNull(), // ignore soft-deleted rows
+          },
+        });
+
+        if (alreadySent) {
+          // Skip sending & saving a duplicate
+          return;
+        }
+      }
+
       // Get the notification title and message based on the type
       const { title, message } = await getNotificationContent(
         sendNotificationDto.type,
@@ -66,6 +99,15 @@ export class NotificationsService {
         include_aliases: sendAll
           ? undefined
           : { external_id: [userId.toString()] },
+        filters: [
+          {
+            field: 'tag',
+            key: 'notifications_enabled',
+            relation: '=',
+            value: 'true',
+          },
+        ],
+        target_channel: sendAll ? undefined : 'push',
         send_after: sendNotificationDto.sentAt
           ? sendNotificationDto.sentAt.toISOString() // Schedule the notification if sentAt is provided
           : undefined,
@@ -74,19 +116,30 @@ export class NotificationsService {
       const result = await this.oneSignalClient.createNotification(
         oneSignalNotification,
       );
+
+      if (!result.id) {
+        // Since not all users are enabled for the notification, can't proceed further
+        return;
+      }
+
       const onesignalId = result.id;
 
       if (!onesignalId) {
         throw new NotFoundException('Failed to send notification');
       }
 
-      return await this.create(userId, {
-        sentAt: sendNotificationDto?.sentAt ?? new Date(),
-        title: title,
-        message: message,
-        onesignalId: onesignalId,
-        ...sendNotificationDto,
-      });
+      const notification = await repo.save(
+        repo.create({
+          isRead: false,
+          user: { id: userId },
+          outfitSchedule: { id: sendNotificationDto.scheduleId },
+          ...sendNotificationDto,
+          title,
+          message,
+          onesignalId,
+        }),
+      );
+      return notification;
     } catch (error) {
       handleErrorResponse(error);
     }

@@ -4,12 +4,12 @@ import { LocalAuthGuard } from './guard/local-auth.guard';
 import { JWTAuthGuard } from './guard/jwt-auth.guard';
 import { successResponse } from '../helper/response';
 import { RegisterDto } from './dto/register.dto';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
-import { JWTResetAuthGuard } from './guard/jwt-reset-auth.guard';
+import { JWTResetGuard } from './guard/jwt-reset.guard';
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { FacebookLoginDto } from './dto/facebook-login.dto';
+import { JWTRefreshGuard } from './guard/jwt-refresh.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -33,9 +33,10 @@ export class AuthController {
   }
 
   @Post('refresh')
-  async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
+  @UseGuards(JWTRefreshGuard)
+  async refreshToken(@Req() req) {
     return successResponse(
-      await this.authService.refreshToken(refreshTokenDto),
+      await this.authService.refreshToken(req.user),
       'Token refreshed successfully',
     );
   }
@@ -49,10 +50,13 @@ export class AuthController {
   }
 
   @Post('reset-password')
-  @UseGuards(JWTResetAuthGuard)
+  @UseGuards(JWTResetGuard)
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto, @Req() req) {
     return successResponse(
-      await this.authService.resetPassword(resetPasswordDto, req.user.userId),
+      await this.authService.resetPassword(
+        resetPasswordDto,
+        +req.user['userId'],
+      ),
       'Password reset successfully',
     );
   }
@@ -61,7 +65,7 @@ export class AuthController {
   @UseGuards(JWTAuthGuard)
   async logout(@Req() req) {
     return successResponse(
-      await this.authService.logout(req.user.userId),
+      await this.authService.logout(+req.user['userId']),
       'Logout successful',
     );
   }

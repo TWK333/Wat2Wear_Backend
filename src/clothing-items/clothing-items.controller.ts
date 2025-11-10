@@ -48,6 +48,14 @@ export class ClothingItemsController {
     );
   }
 
+  @Get('totals')
+  async getTotals(@Req() req) {
+    return successResponse(
+      await this.clothingItemsService.getTotals(+req.user['userId']),
+      'Clothing items totals retrieved successfully',
+    );
+  }
+
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return successResponse(

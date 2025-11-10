@@ -17,7 +17,11 @@ export class OutfitsService {
     private readonly clothingItemService: ClothingItemsService,
   ) {}
 
-  async create(createOutfitDto: CreateOutfitDto, image: Express.Multer.File) {
+  async create(
+    userId: number,
+    createOutfitDto: CreateOutfitDto,
+    image: Express.Multer.File,
+  ) {
     const uploadedImage = await this.uploadService.uploadImage(
       [image],
       Outfit.path_name,
@@ -28,31 +32,36 @@ export class OutfitsService {
     );
 
     const outfit = this.outfitsRepository.create({
-      imageFileId: uploadedImage.imageFileId,
-      imageUrl: uploadedImage.imageUrl,
+      imageFileId: uploadedImage[0].imageFileId,
+      imageUrl: uploadedImage[0].imageUrl,
       clothingItems: clothingItems,
+      user: { id: userId },
     });
     return await this.outfitsRepository.save(outfit);
   }
 
   async findAll(id: number, query?: FindAllOutfitsDto) {
     const queries: any = {};
+    const isFavourite = query?.isFavourite;
 
-    const searchIsFavourite = query.search?.isFavourite;
-
-    if (searchIsFavourite !== undefined) {
-      queries['isFavourite'] = Equal(searchIsFavourite);
+    if (isFavourite) {
+      queries['isFavourite'] = Equal(isFavourite);
     }
 
-    return this.outfitsRepository
+    const queryBuilder = this.outfitsRepository
       .createQueryBuilder('outfit')
       .leftJoinAndSelect('outfit.user', 'user')
       .leftJoinAndSelect('outfit.clothingItems', 'clothingItems')
-      .where('outfit.userId = :userId', {
+      .where('outfit.user_id = :userId', {
         userId: id,
-      })
-      .andWhere(queries)
-      .getMany();
+      });
+
+    // Apply additional queries if they exist
+    if (Object.keys(queries).length > 0) {
+      queryBuilder.andWhere(queries);
+    }
+
+    return queryBuilder.getMany();
   }
 
   findOne(id: number) {
@@ -72,34 +81,36 @@ export class OutfitsService {
     });
   }
 
-  async update(
-    id: number,
-    updateOutfitDto: UpdateOutfitDto,
-    image: Express.Multer.File,
-  ) {
+  async update(id: number, updateOutfitDto: UpdateOutfitDto) {
     const outfit = await this.findOneOrFail(id);
 
-    if (image) {
-      const uploadedImage = await this.uploadService.uploadImage(
-        [image],
-        Outfit.path_name,
-      );
-
-      outfit.clothingItems = await this.clothingItemService.findByIdsOrFail(
-        updateOutfitDto.clothingItemIds,
-      );
-
-      return await this.outfitsRepository.update(id, {
-        imageFileId: uploadedImage.imageFileId,
-        imageUrl: uploadedImage.imageUrl,
-        clothingItems: outfit.clothingItems,
-      });
-    }
+    return await this.outfitsRepository.update(id, {
+      isFavourite: updateOutfitDto.isFavourite,
+    });
   }
 
   async remove(id: number) {
-    const outfit = await this.findOneOrFail(id);
+    this.outfitsRepository.manager.transaction(async (entityManager) => {
+      const outfit = await this.findOneOrFail(id);
 
-    return await this.outfitsRepository.softDelete(outfit);
+      await this.uploadService.deleteImage(outfit.imageFileId);
+
+      return await entityManager.softDelete(Outfit, id);
+    });
+  }
+
+  async getTotals(userId: number) {
+    const totalOutfits = await this.outfitsRepository.count({
+      where: { user: { id: Equal(userId) } },
+    });
+
+    const totalFavouriteOutfits = await this.outfitsRepository.count({
+      where: { user: { id: Equal(userId) }, isFavourite: Equal(true) },
+    });
+
+    return {
+      totalOutfits,
+      totalFavouriteOutfits,
+    };
   }
 }
